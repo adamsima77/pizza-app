@@ -1,0 +1,5 @@
+<div class="field" th:fragment="field(label, name, type)" xmlns:th="http://www.thymeleaf.org">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <input th:type="${type}" th:field="*{__${name}__}" th:errorclass="is-invalid">
+    <p class="field__error" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}"></p>
+</div>

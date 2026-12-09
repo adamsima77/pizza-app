@@ -1,0 +1,28 @@
+<footer class="site-footer" th:fragment="footer" xmlns:th="http://www.thymeleaf.org">
+    <div class="container footer__grid">
+        <section>
+            <h3 class="footer__title">Pizzeria Konštantína Filozofa v Nitre</h3>
+            <p class="footer__text">Pizza z poctivých surovín, pečená na objednávku.</p>
+        </section>
+        <nav aria-label="Odkazy">
+            <h3 class="footer__title">Odkazy</h3>
+            <ul class="footer__list">
+                <li><a th:href="@{/}">Domov</a></li>
+                <li th:if="${currentUser == null}"><a th:href="@{/login}">Prihlásenie</a></li>
+                <li th:if="${currentUser == null}"><a th:href="@{/register}">Registrácia</a></li>
+                <li th:if="${currentUser != null}"><a th:href="@{/dashboard}">Môj účet</a></li>
+            </ul>
+        </nav>
+        <section>
+            <h3 class="footer__title">Kontakt</h3>
+            <ul class="footer__list">
+                <li>Nitra</li>
+                <li>+421 000 000 000</li>
+                <li>info@pizzeria.sk</li>
+            </ul>
+        </section>
+    </div>
+    <div class="footer__bottom">
+        <div class="container">© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> Pizzeria Konštantína Filozofa</div>
+    </div>
+</footer>

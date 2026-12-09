@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${status != null} ? 'Chyba ' + ${status} : 'Nastala chyba'">Nastala chyba</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<main class="page">
+    <div class="container">
+        <div class="card card--narrow">
+            <h1 th:text="${status != null} ? ${status} + ' – Nastala chyba' : 'Nastala chyba'">Nastala chyba</h1>
+            <div class="alert alert--error" th:text="${message} ?: 'Niečo sa pokazilo. Skús to prosím znova.'">
+                Niečo sa pokazilo.
+            </div>
+            <a class="btn btn--primary btn--block" th:href="@{/static}">Späť na hlavnú stránku</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

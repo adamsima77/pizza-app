@@ -1,0 +1,34 @@
+<header class="navbar" th:fragment="navbar" xmlns:th="http://www.thymeleaf.org">
+    <div class="container navbar__inner">
+        <a class="brand" th:href="@{/}">
+            <img class="brand__logo" th:src="@{/images/logo.webp}" alt="">
+            <span class="brand__text">Pizzeria Filozofa</span>
+        </a>
+
+        <a class="navbar__cart" th:href="@{/cart}" aria-label="Košík">
+            <span aria-hidden="true">🛒</span>
+            <span class="navbar__badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
+        </a>
+
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+        <label for="nav-toggle" class="nav-burger" aria-label="Otvoriť menu"><span></span></label>
+
+        <nav class="navbar__menu" aria-label="Hlavné menu">
+            <a class="nav__link" th:href="@{/pizzas}">Menu</a>
+            <th:block th:if="${currentUser == null}">
+                <a class="btn btn--ghost" th:href="@{/login}">Prihlásiť</a>
+                <a class="btn btn--accent" th:href="@{/register}">Registrácia</a>
+            </th:block>
+
+
+
+            <th:block th:if="${currentUser != null}">
+                <a class="nav__link" th:href="@{/dashboard}" th:text="${currentUser.fullName}">Meno</a>
+                <a class="nav__link" th:if="${currentUser.hasRole('ADMIN')}" th:href="@{/admin}">Admin</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="btn btn--ghost" type="submit">Odhlásiť</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>

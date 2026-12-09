@@ -1,0 +1,42 @@
+<aside class="sidebar" th:fragment="sidebar(active)" xmlns:th="http://www.thymeleaf.org"
+       aria-label="Bočné menu">
+    <div class="sidebar__user">
+        <span class="sidebar__name" th:text="${currentUser.fullName}">Meno</span>
+        <span class="muted" th:text="${currentUser.username}">email@example.com</span>
+    </div>
+
+    <ul class="sidebar__list">
+        <li>
+            <a class="sidebar__link" th:href="@{/pizzas}"
+               th:classappend="${active == 'pizzas'} ? 'sidebar__link--active'">🍕 Menu</a>
+        </li>
+        <li>
+            <a class="sidebar__link" th:href="@{/dashboard}"
+               th:classappend="${active == 'dashboard'} ? 'sidebar__link--active'">🏠 Prehľad</a>
+        </li>
+    </ul>
+
+    <th:block th:if="${currentUser.hasRole('COOK') or currentUser.hasRole('ADMIN')}">
+        <p class="sidebar__title">Kuchyňa</p>
+        <ul class="sidebar__list">
+            <li><a class="sidebar__link" th:href="@{/kitchen}"
+                   th:classappend="${active == 'kitchen'} ? 'sidebar__link--active'">👨‍🍳 Objednávky</a></li>
+        </ul>
+    </th:block>
+
+    <th:block th:if="${currentUser.hasRole('COURIER') or currentUser.hasRole('ADMIN')}">
+        <p class="sidebar__title">Doručovanie</p>
+        <ul class="sidebar__list">
+            <li><a class="sidebar__link" th:href="@{/delivery}"
+                   th:classappend="${active == 'delivery'} ? 'sidebar__link--active'">🛵 Rozvoz</a></li>
+        </ul>
+    </th:block>
+
+    <th:block th:if="${currentUser.hasRole('ADMIN')}">
+        <p class="sidebar__title">Administrácia</p>
+        <ul class="sidebar__list">
+            <li><a class="sidebar__link" th:href="@{/admin}"
+                   th:classappend="${active == 'admin'} ? 'sidebar__link--active'">⚙️ Admin</a></li>
+        </ul>
+    </th:block>
+</aside>

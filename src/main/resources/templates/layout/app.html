@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content, active)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">Pizzeria</title>
+    <link rel="icon" th:href="@{/images/logo.webp}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout/navbar :: navbar}"></div>
+
+<div class="app-shell" th:classappend="${currentUser == null} ? 'app-shell--guest'">
+    <th:block th:if="${currentUser != null}">
+        <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" aria-hidden="true" tabindex="-1">
+        <label for="sidebar-toggle" class="btn btn--ghost sidebar-open">☰ Menu</label>
+
+        <div th:replace="~{fragments/layout/sidebar :: sidebar(${active})}"></div>
+        <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+    </th:block>
+
+    <main class="app-content">
+        <th:block th:replace="${content}"></th:block>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout/footer :: footer}"></div>
+</body>
+</html>

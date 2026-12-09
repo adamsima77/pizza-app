@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="pizza-card" th:fragment="card(pizza)" th:with="img=${pizza.mainImage()}">
+    <div class="pizza-card__media">
+        <img th:if="${img != null}" th:src="@{${img.fileUrl}}" th:alt="${pizza.title}" loading="lazy">
+        <span class="pizza-card__placeholder" th:unless="${img != null}">🍕</span>
+    </div>
+    <div class="pizza-card__body">
+        <h2 class="pizza-card__title" th:text="${pizza.title}">Margherita</h2>
+        <p class="pizza-card__desc" th:text="${pizza.mainDescription}">Popis</p>
+        <ul class="pizza-card__tags" th:if="${!pizza.tags.isEmpty()}">
+            <li th:each="t : ${pizza.tags}" th:text="${t}">tag</li>
+        </ul>
+        <div class="pizza-card__footer">
+            <span class="pizza-card__price" th:if="${pizza.minPrice() != null}"
+                  th:text="'od ' + ${#numbers.formatDecimal(pizza.minPrice(), 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">od 7,90 €</span>
+            <a class="btn btn--accent" th:href="@{/pizzas/{slug}(slug=${pizza.slug})}">Detail</a>
+        </div>
+    </div>
+</article>
+</body>
+</html>

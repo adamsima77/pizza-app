@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Pizzeria Filozofa | Pizza z pece v Nitre</title>
+</head>
+<body>
+<section class="home">
+
+    <div class="hero">
+        <img class="hero__img" th:src="@{/images/home/margherita.webp}" alt="" fetchpriority="high">
+        <div class="hero__content">
+            <p class="hero__eyebrow">Pizzeria UKF v Nitre</p>
+            <h1 class="hero__title">Pizza z pece, ktorá chutí ako v Taliansku</h1>
+            <p class="hero__text">Ručne naťahované cesto, poctivé suroviny a chrumkavý okraj. Vyber si z menu a objednaj za pár klikov.</p>
+            <div class="hero__actions">
+                <a class="btn btn--accent btn--lg" th:href="@{/pizzas}">Pozrieť menu</a>
+                <a class="btn btn--ghost btn--lg" href="#ako">Ako objednať</a>
+            </div>
+        </div>
+    </div>
+
+    <ul class="perks">
+        <li class="perk"><span class="perk__icon" aria-hidden="true">🔥</span>
+            <div><strong>Z horúcej pece</strong><span class="muted">Pečené až po objednávke</span></div></li>
+        <li class="perk"><span class="perk__icon" aria-hidden="true">🍅</span>
+            <div><strong>Kvalitné suroviny</strong><span class="muted">Paradajky, mozzarella, bazalka</span></div></li>
+        <li class="perk"><span class="perk__icon" aria-hidden="true">🛵</span>
+            <div><strong>Rýchly rozvoz</strong><span class="muted">Až k tvojim dverám</span></div></li>
+        <li class="perk"><span class="perk__icon" aria-hidden="true">🌱</span>
+            <div><strong>Vegetariánske možnosti</strong><span class="muted">Vyfiltruj si ich cez tagy</span></div></li>
+    </ul>
+
+    <section class="home__section" th:if="${!featured.isEmpty()}">
+        <div class="section-head">
+            <h2>Obľúbené pizze</h2>
+            <a th:href="@{/pizzas}">Zobraziť celé menu →</a>
+        </div>
+        <div class="carousel">
+            <th:block th:each="p : ${featured}">
+                <th:block th:replace="~{pizzas/_card :: card(${p})}"></th:block>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="home__section">
+        <div class="section-head"><h2>Z našej pece</h2></div>
+        <div class="gallery">
+            <figure class="gallery__item gallery__item--large">
+                <img th:src="@{/images/home/masova.webp}" alt="Pizza s mäsom a feferónkami" loading="lazy">
+                <figcaption>Mäsová</figcaption>
+            </figure>
+            <figure class="gallery__item">
+                <img th:src="@{/images/home/margherita.webp}" alt="Pizza Margherita" loading="lazy">
+                <figcaption>Margherita</figcaption>
+            </figure>
+            <figure class="gallery__item">
+                <img th:src="@{/images/home/zelenina.webp}" alt="Zeleninová pizza" loading="lazy">
+                <figcaption>Zeleninová</figcaption>
+            </figure>
+            <figure class="gallery__item">
+                <img th:src="@{/images/home/morske-plody.webp}" alt="Pizza s morskými plodmi" loading="lazy">
+                <figcaption>Morské plody</figcaption>
+            </figure>
+            <figure class="gallery__item">
+                <img th:src="@{/images/home/prosciutto.webp}" alt="Pizza s prosciuttom a hermelínom" loading="lazy">
+                <figcaption>Prosciutto</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="home__section" id="ako">
+        <div class="section-head"><h2>Ako objednať</h2></div>
+        <ol class="steps">
+            <li class="step"><span class="step__num">1</span>
+                <h3>Vyber si pizzu</h3>
+                <p class="muted">Prezri si menu, vyhľadaj podľa názvu alebo si zapni filter tagov.</p></li>
+            <li class="step"><span class="step__num">2</span>
+                <h3>Pridaj do košíka</h3>
+                <p class="muted">Zvoľ veľkosť a počet kusov. Košík nájdeš vždy hore v lište.</p></li>
+            <li class="step"><span class="step__num">3</span>
+                <h3>Objednaj a uži si</h3>
+                <p class="muted">My upečieme, kuriér doručí a ty len ochutnávaš.</p></li>
+        </ol>
+    </section>
+
+    <div class="cta">
+        <h2 class="cta__title">Hladný? Menu je pripravené.</h2>
+        <a class="btn btn--accent btn--lg" th:href="@{/pizzas}">Objednať pizzu</a>
+    </div>
+
+</section>
+</body>
+</html>

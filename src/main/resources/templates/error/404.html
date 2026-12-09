@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stránka sa nenašla (404)</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<main class="page">
+    <div class="container">
+        <div class="card card--narrow">
+            <h1>404 – Stránka sa nenašla</h1>
+            <div class="alert alert--error" th:text="${message} ?: 'Požadovaná stránka alebo položka neexistuje.'">
+                Chyba 404
+            </div>
+            <p class="muted" th:if="${path != null}" th:text="${path}"></p>
+            <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

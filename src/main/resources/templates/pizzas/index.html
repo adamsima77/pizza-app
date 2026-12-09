@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Menu | Pizzeria</title>
+</head>
+<body>
+<section>
+    <h1>Naše pizze</h1>
+
+    <form class="search" th:action="@{/pizzas}" method="get">
+        <input class="search__input" type="search" name="search" th:value="${search}"
+               placeholder="Hľadať pizzu podľa názvu…" aria-label="Hľadať pizzu">
+        <input type="hidden" name="perPage" th:value="${pizzas.size}">
+        <input type="hidden" name="tags" th:each="t : ${selectedTags}" th:value="${t}">
+        <button class="btn btn--primary" type="submit">Hľadať</button>
+    </form>
+
+    <div class="chips" th:if="${!chips.isEmpty()}">
+        <a class="chip" th:each="chip : ${chips}"
+           th:classappend="${chip.active()} ? 'chip--active'"
+           th:href="@{/pizzas(search=${search}, perPage=${pizzas.size}, tags=${chip.next()})}"
+           th:text="${chip.name()}">Tag</a>
+        <a class="chip chip--clear" th:if="${!selectedTags.isEmpty() or !search.isEmpty()}"
+           th:href="@{/pizzas(perPage=${pizzas.size})}">✕ Zrušiť filtre</a>
+    </div>
+
+    <p class="muted" th:text="${pizzas.totalElements} + ' výsledkov'">0 výsledkov</p>
+
+    <div class="pizza-grid" th:if="${pizzas.hasContent()}">
+        <article class="pizza-card" th:each="pizza : ${pizzas.content}" th:with="img=${pizza.mainImage()}">
+            <div class="pizza-card__media">
+                <img th:if="${img != null}" th:src="@{${img.fileUrl}}" th:alt="${pizza.title}" loading="lazy">
+                <span class="pizza-card__placeholder" th:unless="${img != null}">🍕</span>
+            </div>
+            <div class="pizza-card__body">
+                <h2 class="pizza-card__title" th:text="${pizza.title}">Margherita</h2>
+                <p class="pizza-card__desc" th:text="${pizza.mainDescription}">Popis</p>
+                <ul class="pizza-card__tags" th:if="${!pizza.tags.isEmpty()}">
+                    <li th:each="t : ${pizza.tags}" th:text="${t}">tag</li>
+                </ul>
+                <div class="pizza-card__footer">
+                   <span class="pizza-card__price" th:if="${pizza.minPrice() != null}"
+                         th:text="'od ' + ${#numbers.formatDecimal(pizza.minPrice(), 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">od 7,90 €</span>
+                    <a class="btn btn--accent" th:href="@{/pizzas/{slug}(slug=${pizza.slug})}">Detail</a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="card" th:unless="${pizzas.hasContent()}">
+        <p>Nenašli sa žiadne pizze. Skús zmeniť vyhľadávanie alebo filtre.</p>
+    </div>
+
+    <div class="pager">
+        <form class="pager__perpage" th:action="@{/pizzas}" method="get">
+            <input type="hidden" name="search" th:value="${search}">
+            <input type="hidden" name="tags" th:each="t : ${selectedTags}" th:value="${t}">
+            <label for="perPage" class="muted">Na stránku</label>
+            <select id="perPage" name="perPage" onchange="this.form.submit()">
+                <option th:each="n : ${perPageOptions}" th:value="${n}" th:text="${n}"
+                        th:selected="${n == pizzas.size}">12</option>
+            </select>
+        </form>
+
+        <nav class="pagination" th:if="${pizzas.totalPages > 1}" aria-label="Stránkovanie"
+             th:with="cur=${pizzas.number + 1}, last=${pizzas.totalPages}">
+            <a class="pagination__link" th:if="${pizzas.hasPrevious()}"
+               th:href="@{/pizzas(page=${cur - 1}, perPage=${pizzas.size}, search=${search}, tags=${selectedTags})}">‹</a>
+
+            <th:block th:each="i : ${#numbers.sequence(1, last)}">
+                <a th:if="${i == 1 or i == last or (i >= cur - 2 and i <= cur + 2)}"
+                   class="pagination__link" th:classappend="${i == cur} ? 'pagination__link--active'"
+                   th:attr="aria-current=${i == cur} ? 'page'"
+                   th:href="@{/pizzas(page=${i}, perPage=${pizzas.size}, search=${search}, tags=${selectedTags})}"
+                   th:text="${i}">1</a>
+                <span class="pagination__gap" th:if="${i == cur - 3 or i == cur + 3}">…</span>
+            </th:block>
+
+            <a class="pagination__link" th:if="${pizzas.hasNext()}"
+               th:href="@{/pizzas(page=${cur + 1}, perPage=${pizzas.size}, search=${search}, tags=${selectedTags})}">›</a>
+        </nav>
+    </div>
+</section>
+</body>
+</html>
