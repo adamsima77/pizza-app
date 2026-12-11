@@ -14,7 +14,6 @@
             <div class="alert alert--error" th:text="${message} ?: 'Na túto sekciu alebo akciu nemáš dostatočné oprávnenie.'">
                 Chyba 403
             </div>
-            <p class="muted" th:if="${path != null}" th:text="${path}"></p>
             <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>
         </div>
     </div>

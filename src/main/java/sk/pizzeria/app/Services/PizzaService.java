@@ -5,8 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import sk.pizzeria.app.Dtos.PizzaListDto;
 import sk.pizzeria.app.Dtos.PizzaListDto.*;
 import sk.pizzeria.app.Entities.Pizza;
@@ -85,5 +87,11 @@ public class PizzaService {
                 .stream()
                 .map(this::toDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PizzaListDto getPizza(String slug) {
+        return pizzaRepository.findBySlug(slug).map(this::toDto).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Pizza so slugom '" + slug + "' neexistuje"));
     }
 }

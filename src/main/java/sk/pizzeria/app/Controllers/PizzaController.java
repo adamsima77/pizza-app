@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import sk.pizzeria.app.Dtos.PizzaListDto;
 import sk.pizzeria.app.Dtos.PizzaListDto.TagChip;
@@ -46,5 +47,9 @@ public class PizzaController {
         return "pizzas/index";
     }
 
-
+    @GetMapping("/pizzas/{slug}")
+    public String show(@PathVariable String slug, Model model) {
+        model.addAttribute("pizza", pizzaService.getPizza(slug));
+        return "pizzas/detail";
+    }
 }

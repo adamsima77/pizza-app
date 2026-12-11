@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<body>
+
+<ol class="stepper" th:fragment="stepper(current)" aria-label="Postup objednávky"
+    th:with="steps=${ {'Košík', 'Údaje a doručenie', 'Potvrdenie'} }">
+    <li class="stepper__step"
+        th:each="label, st : ${steps}"
+        th:classappend="${st.count == current} ? ' stepper__step--active' : ''"
+        th:attr="aria-current=${st.count == current} ? 'step' : null">
+        <span class="stepper__num" th:text="${st.count}">1</span>
+        <span class="stepper__label" th:text="${label}">Košík</span>
+    </li>
+</ol>
+
+</body>
+</html>

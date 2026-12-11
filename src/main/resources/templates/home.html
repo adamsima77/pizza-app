@@ -20,15 +20,35 @@
         </div>
     </div>
 
-    <ul class="perks">
-        <li class="perk"><span class="perk__icon" aria-hidden="true">🔥</span>
-            <div><strong>Z horúcej pece</strong><span class="muted">Pečené až po objednávke</span></div></li>
-        <li class="perk"><span class="perk__icon" aria-hidden="true">🍅</span>
-            <div><strong>Kvalitné suroviny</strong><span class="muted">Paradajky, mozzarella, bazalka</span></div></li>
-        <li class="perk"><span class="perk__icon" aria-hidden="true">🛵</span>
-            <div><strong>Rýchly rozvoz</strong><span class="muted">Až k tvojim dverám</span></div></li>
-        <li class="perk"><span class="perk__icon" aria-hidden="true">🌱</span>
-            <div><strong>Vegetariánske možnosti</strong><span class="muted">Vyfiltruj si ich cez tagy</span></div></li>
+    <ul class="perks" role="list">
+        <li class="perk">
+            <span class="perk__kicker">Výroba</span>
+            <strong class="perk__title">Z horúcej pece</strong>
+            <span class="perk__desc">Pečené až po objednávke</span>
+        </li>
+
+        <li class="perk">
+            <span class="perk__kicker">Základ</span>
+            <strong class="perk__title">Kvalitné suroviny</strong>
+            <span class="perk__desc">Paradajky, mozzarella, bazalka</span>
+        </li>
+
+        <li class="perk">
+            <span class="perk__kicker">Doručenie</span>
+            <strong class="perk__title">Rýchly rozvoz</strong>
+            <span class="perk__desc">Až k tvojim dverám</span>
+        </li>
+
+        <li class="perk perk--link">
+            <span class="perk__kicker">Filter</span>
+            <strong class="perk__title">
+                <a class="perk__anchor"
+                   th:href="@{/pizzas(perPage=12,tags='Vegetariánske')}">
+                    Vegetariánske možnosti
+                </a>
+            </strong>
+            <span class="perk__desc">Zobraziť ponuku bez mäsa →</span>
+        </li>
     </ul>
 
     <section class="home__section" th:if="${!featured.isEmpty()}">
@@ -36,11 +56,20 @@
             <h2>Obľúbené pizze</h2>
             <a th:href="@{/pizzas}">Zobraziť celé menu →</a>
         </div>
-        <div class="carousel">
-            <th:block th:each="p : ${featured}">
-                <th:block th:replace="~{pizzas/_card :: card(${p})}"></th:block>
-            </th:block>
+        <div class="carousel-wrap">
+            <button class="carousel__arrow carousel__arrow--prev" id="carousel-prev" type="button"
+                    aria-label="Predchádzajúce pizze">‹</button>
+
+            <div class="carousel" id="carousel">
+                <th:block th:each="p : ${featured}">
+                    <th:block th:replace="~{fragments/_card :: card(${p})}"></th:block>
+                </th:block>
+            </div>
+
+            <button class="carousel__arrow carousel__arrow--next" id="carousel-next" type="button"
+                    aria-label="Ďalšie pizze">›</button>
         </div>
+        <script th:src="@{/javascript/carousel.js}" defer></script>
     </section>
 
     <section class="home__section">

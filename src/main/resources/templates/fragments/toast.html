@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<body>
+
+<div class="toast-region" th:fragment="toast" aria-live="polite">
+    <div class="toast" th:if="${toast != null}"
+         th:classappend="'toast--' + ${toast.type}"
+         th:attr="role=${toast.type == 'error'} ? 'alert' : 'status'">
+        <span class="toast__icon" aria-hidden="true" th:text="${toast.type == 'error'} ? '⚠️' : '✅'">✅</span>
+        <span th:text="${toast.message}">Pizza bola pridaná do košíka.</span>
+    </div>
+</div>
+
+</body>
+</html>

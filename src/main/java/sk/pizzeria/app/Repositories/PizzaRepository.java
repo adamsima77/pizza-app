@@ -9,6 +9,7 @@ import sk.pizzeria.app.Entities.Pizza;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 
@@ -36,4 +37,6 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
                        Pageable pageable);
     
     List<Pizza> findByDeletedAtIsNull(Pageable pageable);
+
+    Optional<Pizza> findBySlug(String slug);
 }

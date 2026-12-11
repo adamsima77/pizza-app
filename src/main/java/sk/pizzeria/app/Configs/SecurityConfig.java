@@ -19,13 +19,13 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, RoleBasedSuccessHandler successHandler) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/error/**").permitAll()
+                        .requestMatchers("/css/**", "/javascript/**", "/images/**", "/error", "/error/**", "/kosik/**").permitAll()
                         .requestMatchers("/", "/login", "/register", "/pizzas").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/kitchen/**").hasAnyRole("COOK", "ADMIN")
                         .requestMatchers("/delivery/**").hasAnyRole("COURIER", "ADMIN")
                         .requestMatchers("/dashboard/**").hasAnyRole("CUSTOMER", "ADMIN")
-                        .anyRequest().authenticated())
+                        .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")

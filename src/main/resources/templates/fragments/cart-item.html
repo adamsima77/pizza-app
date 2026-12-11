@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<body>
+
+<article class="cart-item" th:fragment="cart-item(item)">
+
+    <div class="cart-item__media">
+        <img th:if="${item.imageUrl != null}" th:src="${item.imageUrl}" th:alt="${item.pizzaTitle}">
+        <span th:unless="${item.imageUrl != null}" class="cart-item__placeholder" aria-hidden="true">🍕</span>
+    </div>
+
+    <div class="cart-item__info">
+        <a class="cart-item__title"
+           th:href="@{/pizza/{slug}(slug=${item.pizzaSlug})}"
+           th:text="${item.pizzaTitle}">Margherita</a>
+        <p class="muted" th:text="${item.sizeName} + ' (' + ${item.diameterCm} + ' cm)'">Veľká (32 cm)</p>
+        <p class="muted"
+           th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € / ks'">7,90 € / ks</p>
+    </div>
+
+    <div class="qty" role="group" aria-label="Množstvo">
+        <form th:action="@{/cart/change-quantity}" method="post">
+            <input type="hidden" name="variantId" th:value="${item.variantId}">
+            <input type="hidden" name="quantity" value="-1">
+            <button type="submit" class="qty__btn" aria-label="Ubrať jeden kus">−</button>
+        </form>
+
+        <span class="qty__value" th:text="${item.quantity}">1</span>
+
+        <form th:action="@{/cart/change-quantity}" method="post">
+            <input type="hidden" name="variantId" th:value="${item.variantId}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="qty__btn" aria-label="Pridať jeden kus">+</button>
+        </form>
+    </div>
+
+    <strong class="cart-item__total"
+            th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">15,80 €</strong>
+
+    <form class="cart-item__remove" th:action="@{/cart/remove}" method="post">
+        <input type="hidden" name="variantId" th:value="${item.variantId}">
+        <button type="submit" class="icon-btn" aria-label="Odstrániť z košíka">✕</button>
+    </form>
+
+</article>
+
+</body>
+</html>

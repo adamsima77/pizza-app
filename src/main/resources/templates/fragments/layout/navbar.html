@@ -5,7 +5,7 @@
             <span class="brand__text">Pizzeria Filozofa</span>
         </a>
 
-        <a class="navbar__cart" th:href="@{/cart}" aria-label="Košík">
+        <a class="navbar__cart" th:href="@{/kosik}" aria-label="Košík">
             <span aria-hidden="true">🛒</span>
             <span class="navbar__badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
         </a>

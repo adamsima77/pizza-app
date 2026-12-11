@@ -14,7 +14,6 @@
             <div class="alert alert--error" th:text="${message} ?: 'Požadovaná stránka alebo položka neexistuje.'">
                 Chyba 404
             </div>
-            <p class="muted" th:if="${path != null}" th:text="${path}"></p>
             <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>
         </div>
     </div>

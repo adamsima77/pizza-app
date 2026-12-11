@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${pizza.title} + ' | Pizzeria'">Pizza | Pizzeria</title>
+</head>
+<body>
+<section>
+    <p class="muted"><a th:href="@{/pizzas}">← Späť na menu</a></p>
+
+    <article class="pizza-detail" th:with="img=${pizza.mainImage()}">
+        <div class="pizza-detail__media">
+            <img th:if="${img != null}" th:src="@{${img.fileUrl}}" th:alt="${pizza.title}">
+            <span class="pizza-card__placeholder" th:unless="${img != null}">🍕</span>
+
+            <ul class="pizza-detail__thumbs" th:if="${pizza.images.size() > 1}">
+                <li th:each="i : ${pizza.images}">
+                    <img th:src="@{${i.fileUrl}}" th:alt="${pizza.title}" loading="lazy">
+                </li>
+            </ul>
+        </div>
+
+        <div class="pizza-detail__body">
+            <h1 th:text="${pizza.title}">Margherita</h1>
+
+            <ul class="pizza-card__tags" th:if="${!pizza.tags.isEmpty()}">
+                <li th:each="t : ${pizza.tags}" th:text="${t}">tag</li>
+            </ul>
+
+            <p class="pizza-detail__lead" th:text="${pizza.mainDescription}">Popis</p>
+
+            <form class="pizza-detail__order" th:action="@{/cart/add}" method="post"
+                  th:if="${!pizza.variants.isEmpty()}">
+                <input type="hidden" name="pizzaId" th:value="${pizza.id}">
+
+                <fieldset class="variants">
+                    <legend class="muted">Veľkosť</legend>
+                    <label class="variant" th:each="v, st : ${pizza.variants}">
+                        <input type="radio" name="variantId" th:value="${v.id}" th:checked="${st.first}" required>
+                        <span class="variant__box">
+                            <span class="variant__name" th:text="${v.sizeName}">Veľká</span>
+                            <span class="variant__size muted" th:text="${v.diameterCm} + ' cm'">32 cm</span>
+                            <span class="variant__price"
+                                  th:text="${#numbers.formatDecimal(v.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">9,90 €</span>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <div class="field pizza-detail__qty">
+                    <label for="quantity">Počet</label>
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="20">
+                </div>
+
+                <button class="btn btn--primary btn--lg" type="submit">🛒 Pridať do košíka</button>
+            </form>
+
+            <div class="alert alert--error" th:if="${pizza.variants.isEmpty()}">
+                Táto pizza momentálne nie je dostupná.
+            </div>
+        </div>
+    </article>
+
+    <div class="pizza-detail__more">
+        <div class="card" th:if="${!pizza.ingredients.isEmpty()}">
+            <h2>Zloženie</h2>
+            <ul class="ingredients">
+                <li class="ingredient" th:each="ing : ${pizza.ingredients}">
+                    <span th:text="${ing.name}">Mozzarella</span>
+                    <span class="ingredient__badge" th:if="${ing.vegan()}">vegánske</span>
+                    <span class="ingredient__badge" th:if="${ing.vegetarian() and !ing.vegan()}">vegetariánske</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card" th:if="${pizza.htmlDescription != null and !pizza.htmlDescription.isBlank()}">
+            <h2>Popis</h2>
+            <div class="pizza-detail__html" th:utext="${pizza.htmlDescription}"></div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

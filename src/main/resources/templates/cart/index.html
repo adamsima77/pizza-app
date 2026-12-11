@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::#cart-page})}">
+<head>
+    <title>Košík</title>
+</head>
+<body>
+
+<div id="cart-page" class="container">
+
+    <h1>Košík</h1>
+
+    <th:block th:replace="~{fragments/stepper :: stepper(1)}"></th:block>
+
+    <section class="empty-state" th:if="${#lists.isEmpty(cart.items)}">
+        <div class="empty-state__icon" aria-hidden="true">🍕</div>
+        <h2>Tvoj košík je prázdny</h2>
+        <p class="muted">Pridaj si pizzu z ponuky a vráť sa sem.</p>
+        <a class="btn btn--primary" th:href="@{/pizzas}">Pozrieť ponuku</a>
+    </section>
+
+    <div class="cart-layout" th:unless="${#lists.isEmpty(cart.items)}">
+
+        <section class="cart-list" aria-label="Položky v košíku">
+            <th:block th:each="item : ${cart.items}">
+                <th:block th:replace="~{fragments/cart-item :: cart-item(${item})}"></th:block>
+            </th:block>
+        </section>
+
+        <aside class="cart-summary">
+            <h2>Súhrn</h2>
+            <div class="cart-summary__row">
+                <span>Spolu</span>
+                <strong class="cart-summary__total"
+                        th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0,00 €</strong>
+            </div>
+            <p class="muted">Cena doručenia sa pripočíta v ďalšom kroku.</p>
+            <a class="btn btn--primary btn--block" th:href="@{/dorucenie}">Pokračovať</a>
+            <a class="cart-summary__back" th:href="@{/pizzas}">← Pokračovať v nákupe</a>
+        </aside>
+
+    </div>
+
+</div>
+
+</body>
+</html>
