@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::#order-page})}">
+<head><title>Objednávka prijatá</title></head>
+<body>
+<section id="order-page" class="card">
+    <h1>Ďakujeme za objednávku!</h1>
+    <p class="muted">Číslo objednávky: <span th:text="${order.identifier}">uuid</span></p>
+
+    <ul class="summary__items">
+        <li th:each="item : ${order.items}">
+            <span th:text="${item.quantity} + '× ' + ${item.pizzaTitle} + ' (' + ${item.sizeName} + ', ' + ${item.sizeDiameterCm} + ' cm)'"></span>
+            <strong th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 2, 'COMMA')} + ' €'"></strong>
+        </li>
+    </ul>
+    <p>Spolu: <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA')} + ' €'"></strong></p>
+
+    <p>
+        Doručíme na:
+        <span th:text="${order.deliveryStreet + ' ' + order.deliveryHouseNumber + ', ' + order.deliveryZip + ' ' + order.deliveryCity}"></span>
+    </p>
+    <p th:if="${order.customerNote}">Poznámka: <span th:text="${order.customerNote}"></span></p>
+
+    <a th:href="@{/pizzas}" class="btn btn--primary">Späť na menu</a>
+</section>
+</body>
+</html>

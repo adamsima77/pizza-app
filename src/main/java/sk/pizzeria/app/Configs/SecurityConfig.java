@@ -19,8 +19,9 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, RoleBasedSuccessHandler successHandler) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/javascript/**", "/images/**", "/error", "/error/**", "/kosik/**").permitAll()
-                        .requestMatchers("/", "/login", "/register", "/pizzas").permitAll()
+                        .requestMatchers("/css/**", "/javascript/**", "/images/**", "/error", "/error/**").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/pizzas", "/pizza/**").permitAll()
+                        .requestMatchers("/kosik", "/cart/**", "/dorucenie", "/potvrdenie", "/objednavka/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/kitchen/**").hasAnyRole("COOK", "ADMIN")
                         .requestMatchers("/delivery/**").hasAnyRole("COURIER", "ADMIN")
@@ -39,7 +40,10 @@ public class SecurityConfig {
                         })
                         .permitAll())
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
                         .permitAll());
 
         return http.build();

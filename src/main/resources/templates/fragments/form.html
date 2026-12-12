@@ -1,5 +1,16 @@
-<div class="field" th:fragment="field(label, name, type)" xmlns:th="http://www.thymeleaf.org">
+<div class="field" th:fragment="field" xmlns:th="http://www.thymeleaf.org">
     <label th:for="${name}" th:text="${label}">Label</label>
-    <input th:type="${type}" th:field="*{__${name}__}" th:errorclass="is-invalid">
-    <p class="field__error" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}"></p>
+    <input th:type="${type}" th:field="*{__${name}__}" th:errorclass="is-invalid"
+           th:data-required="${required}"
+           th:data-min="${min}"
+           th:data-max="${max}"
+           th:data-size-message="${sizeMessage}"
+           th:data-email="${email}"
+           th:data-pattern="${pattern}"
+           th:data-pattern-message="${patternMessage}"
+           th:data-match="${match}"
+           th:data-match-message="${matchMessage}"
+           th:autocomplete="${autocomplete}">
+    <p class="field__error" data-error-for
+       th:text="${#fields.hasErrors(name)} ? ${#fields.errors(name)[0]} : ''"></p>
 </div>

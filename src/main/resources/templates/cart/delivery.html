@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::#cart-page})}">
+<head>
+    <title>Doručenie</title>
+</head>
+<body>
+<section id="cart-page" class="delivery">
+    <div th:replace="~{fragments/stepper :: stepper(2)}"></div>
+
+    <h1>Údaje a doručenie</h1>
+
+    <form th:action="@{/dorucenie}" th:object="${delivery}" method="post"
+          class="delivery-form" novalidate data-live-validate>
+
+        <fieldset class="form-section">
+            <legend>Kontaktné údaje</legend>
+            <div class="form-row">
+                <div th:replace="~{fragments/form :: field(label='Meno', name='customerName', type='text',
+        required='Zadaj meno.', max='255', autocomplete='given-name')}"></div>
+                <div th:replace="~{fragments/form :: field(label='Priezvisko', name='customerSurname', type='text',
+        required='Zadaj priezvisko.', max='255', autocomplete='family-name')}"></div>
+            </div>
+            <div class="form-row">
+                <div th:replace="~{fragments/form :: field(label='E-mail', name='customerEmail', type='email',
+        required='Zadaj e-mail.', max='255', email='E-mail nemá správny formát.', autocomplete='email')}"></div>
+                <div th:replace="~{fragments/form :: field(label='Telefón', name='customerTelephone', type='tel',
+        required='Zadaj telefónne číslo.', max='40',
+        pattern='^[+]?[0-9 ()/-]{6,40}$', patternMessage='Telefónne číslo nemá správny formát.',
+        autocomplete='tel')}"></div>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend>Adresa doručenia</legend>
+            <div class="form-row form-row--street">
+                <div th:replace="~{fragments/form :: field(label='Ulica', name='deliveryStreet', type='text',
+        required='Zadaj ulicu.', max='255', autocomplete='address-line1')}"></div>
+                <div th:replace="~{fragments/form :: field(label='Číslo domu', name='deliveryHouseNumber', type='text',
+        required='Zadaj číslo domu.', max='30')}"></div>
+            </div>
+            <div class="form-row form-row--city">
+                <div th:replace="~{fragments/form :: field(label='PSČ', name='deliveryZip', type='text',
+        required='Zadaj PSČ.', max='20',
+        pattern='^[0-9]{3} ?[0-9]{2}$', patternMessage='PSČ musí mať formát 123 45.',
+        autocomplete='postal-code')}"></div>
+                <div th:replace="~{fragments/form :: field(label='Mesto', name='deliveryCity', type='text',
+        required='Zadaj mesto.', max='255', autocomplete='address-level2')}"></div>
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <a th:href="@{/kosik}" class="btn btn--secondary">Späť do košíka</a>
+            <button type="submit" class="btn btn--primary">Pokračovať</button>
+        </div>
+    </form>
+
+    <script th:src="@{/javascript/live-validation.js}" defer></script>
+</section>
+</body>
+</html>

@@ -6,17 +6,33 @@
 <section class="card card--narrow">
     <h1>Registrácia</h1>
 
-    <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
-        <div th:replace="~{fragments/form :: field('Meno','name','text')}"></div>
-        <div th:replace="~{fragments/form :: field('Priezvisko','surname','text')}"></div>
-        <div th:replace="~{fragments/form :: field('E-mail','email','email')}"></div>
-        <div th:replace="~{fragments/form :: field('Telefón (voliteľné)','telephone','tel')}"></div>
-        <div th:replace="~{fragments/form :: field('Heslo','password','password')}"></div>
-        <div th:replace="~{fragments/form :: field('Potvrdenie hesla','passwordConfirmation','password')}"></div>
+    <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate data-live-validate>
+        <div th:replace="~{fragments/form :: field(label='Meno', name='name', type='text',
+            required='Meno je povinné', max='100', autocomplete='given-name')}"></div>
+
+        <div th:replace="~{fragments/form :: field(label='Priezvisko', name='surname', type='text',
+            required='Priezvisko je povinné', max='100', autocomplete='family-name')}"></div>
+
+        <div th:replace="~{fragments/form :: field(label='E-mail', name='email', type='email',
+            required='E-mail je povinný', max='255', email='Neplatný e-mail', autocomplete='email')}"></div>
+
+        <div th:replace="~{fragments/form :: field(label='Telefón (voliteľné)', name='telephone', type='tel',
+            pattern='^[+]?[0-9 ]{9,20}$', patternMessage='Neplatné telefónne číslo', autocomplete='tel')}"></div>
+
+        <div th:replace="~{fragments/form :: field(label='Heslo', name='password', type='password',
+            required='Heslo je povinné', min='8', max='72',
+            sizeMessage='Heslo musí mať 8 až 72 znakov', autocomplete='new-password')}"></div>
+
+        <div th:replace="~{fragments/form :: field(label='Potvrdenie hesla', name='passwordConfirmation', type='password',
+            required='Potvrď heslo', match='password', matchMessage='Heslá sa nezhodujú',
+            autocomplete='new-password')}"></div>
+
         <button class="btn btn--primary btn--block" type="submit">Vytvoriť účet</button>
     </form>
 
     <p class="muted">Už máš účet? <a th:href="@{/login}">Prihlás sa</a></p>
+
+    <script th:src="@{/javascript/live-validation.js}" defer></script>
 </section>
 </body>
 </html>

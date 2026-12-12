@@ -9,6 +9,7 @@ import sk.pizzeria.app.Entities.User;
 import sk.pizzeria.app.Repositories.RoleRepository;
 import sk.pizzeria.app.Repositories.UserRepository;
 import sk.pizzeria.app.Repositories.UserStateRepository;
+import sk.pizzeria.app.Security.AuthUser;
 
 @Service
 @RequiredArgsConstructor

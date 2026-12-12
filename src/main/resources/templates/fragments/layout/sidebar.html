@@ -39,4 +39,8 @@
                    th:classappend="${active == 'admin'} ? 'sidebar__link--active'">⚙️ Admin</a></li>
         </ul>
     </th:block>
+
+    <form th:action="@{/logout}" method="post" class="sidebar__logout">
+        <button type="submit" class="sidebar__link sidebar__link--button">🚪 Odhlásiť</button>
+    </form>
 </aside>

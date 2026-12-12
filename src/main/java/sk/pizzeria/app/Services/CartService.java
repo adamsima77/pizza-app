@@ -6,11 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.pizzeria.app.Dtos.CartDto;
 import sk.pizzeria.app.Dtos.CartItemDto;
+import sk.pizzeria.app.Dtos.DeliveryAddressDto;
 import sk.pizzeria.app.Entities.*;
-import sk.pizzeria.app.Repositories.CartRepository;
-import sk.pizzeria.app.Repositories.PizzaImageRepository;
-import sk.pizzeria.app.Repositories.PizzaVariantRepository;
-import sk.pizzeria.app.Repositories.UserRepository;
+import sk.pizzeria.app.Repositories.*;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -25,6 +23,7 @@ public class CartService {
     private final UserRepository userRepository;
     private final PizzaVariantRepository pizzaVariantRepository;
     private final PizzaImageRepository pizzaImageRepository;
+    private final OrderRepository orderRepository;
 
     private static final int MAX_QTY = 20;
 
@@ -50,6 +49,24 @@ public class CartService {
             return 0;
         }
         return cartRepository.getCartItemCount(identifier);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isEmpty(String identifier) {
+        return getCurrentCartItemCount(identifier) == 0;
+    }
+
+    @Transactional(readOnly = true)
+    public DeliveryAddressDto resolveDeliveryAddress(DeliveryAddressDto fromSession, Long userId) {
+        if (fromSession != null) {
+            return fromSession;
+        }
+        if (userId == null) {
+            return new DeliveryAddressDto();
+        }
+        return orderRepository.findFirstByUserIdOrderByIdDesc(userId)
+                .map(DeliveryAddressDto::from)
+                .orElseGet(DeliveryAddressDto::new);
     }
 
     @Transactional

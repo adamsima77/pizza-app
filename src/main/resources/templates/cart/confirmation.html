@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::#cart-page})}">
+<head><title>Potvrdenie objednávky</title></head>
+<body>
+<section id="cart-page" class="checkout">
+    <div th:replace="~{fragments/stepper :: stepper(3)}"></div>
+
+    <h1>Potvrdenie objednávky</h1>
+
+    <div class="checkout__layout">
+
+        <div class="checkout__main">
+            <section class="panel">
+                <h2>Tvoja objednávka</h2>
+                <div class="cart-list">
+                    <th:block th:each="item : ${cart.items}">
+                        <th:block th:replace="~{fragments/cart-item-read :: cart-item-summary(${item})}"></th:block>
+                    </th:block>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head">
+                    <h2>Doručenie</h2>
+                    <a th:href="@{/dorucenie}" class="panel__edit">Upraviť</a>
+                </div>
+                <dl class="info-grid">
+                    <div>
+                        <dt>Kontakt</dt>
+                        <dd th:text="${delivery.customerName + ' ' + delivery.customerSurname}">Meno Priezvisko</dd>
+                        <dd th:text="${delivery.customerEmail}">mail@example.sk</dd>
+                        <dd th:text="${delivery.customerTelephone}">+421…</dd>
+                    </div>
+                    <div>
+                        <dt>Adresa</dt>
+                        <dd th:text="${delivery.deliveryStreet + ' ' + delivery.deliveryHouseNumber}">Ulica 1</dd>
+                        <dd th:text="${delivery.deliveryZip + ' ' + delivery.deliveryCity}">012 34 Mesto</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+
+        <aside class="checkout__side">
+            <form th:action="@{/potvrdenie}" method="post" class="panel panel--sticky">
+                <h2>Súhrn</h2>
+
+                <div class="total-row">
+                    <span>Medzisúčet</span>
+                    <span th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0,00 €</span>
+                </div>
+                <div class="total-row total-row--grand">
+                    <span>Spolu</span>
+                    <strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0,00 €</strong>
+                </div>
+
+                <div class="field">
+                    <label for="note">Poznámka (voliteľné)</label>
+                    <textarea id="note" name="note" rows="3" maxlength="500"
+                              placeholder="Napr. zvonček nefunguje, zavolajte pri dverách"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--block">Odoslať objednávku</button>
+                <a th:href="@{/dorucenie}" class="btn btn--secondary btn--block">Späť</a>
+            </form>
+        </aside>
+    </div>
+</section>
+</body>
+</html>
