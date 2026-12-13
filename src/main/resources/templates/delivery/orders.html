@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'delivery')}">
+<head>
+    <title>Moje objednávky · Pizzeria</title>
+</head>
+<body>
+
+<section class="delivery" th:fragment="content">
+    <h1 class="delivery__title">Moje objednávky</h1>
+
+    <form class="delivery__search" method="get" th:action="@{/delivery}" role="search">
+        <label for="q" class="delivery__sr">Hľadať podľa identifikátora</label>
+        <input id="q" name="q" type="search" class="delivery__input"
+               placeholder="Identifikátor objednávky…" th:value="${q}"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input type="hidden" name="status" th:value="${activeStatus}" th:if="${!activeStatus.isEmpty()}">
+        <button type="submit" class="delivery__btn">Hľadať</button>
+    </form>
+
+    <nav class="delivery__chips" aria-label="Filter podľa stavu">
+        <a class="chip" th:href="@{/delivery(q=${q})}"
+           th:classappend="${activeStatus.isEmpty()} ? 'chip--active'"
+           th:attr="aria-current=${activeStatus.isEmpty()} ? 'true'">Všetky</a>
+        <a class="chip" th:each="s : ${statuses}"
+           th:href="@{/delivery(status=${s.slug()},q=${q})}"
+           th:classappend="${activeStatus == s.slug()} ? 'chip--active'"
+           th:attr="aria-current=${activeStatus == s.slug()} ? 'true'"
+           th:text="${s.name()}">Stav</a>
+    </nav>
+
+    <p class="delivery__count" th:text="${orders.size()} + ' objednávok'">0 objednávok</p>
+
+    <ul class="delivery__list" th:if="${!orders.isEmpty()}">
+        <li th:each="o : ${orders}">
+            <a class="order-card"  th:href="@{/delivery/{id}(id=${o.identifier()})}"
+               th:attr="aria-label='Detail objednávky ' + ${o.shortId()}">
+                <div class="order-card__top">
+                    <span class="order-card__id" th:text="'#' + ${o.shortId()}">#ABCD1234</span>
+                    <span class="badge" th:text="${o.statusName()}"
+                          th:attr="data-status=${o.statusSlug()}">Stav</span>
+                </div>
+
+                <p class="order-card__name" th:text="${o.customerName()}">Meno Priezvisko</p>
+                <p class="order-card__address">
+                    <span th:text="${o.address()}">Ulica 1, 949 01 Nitra</span>
+                </p>
+
+                <div class="order-card__bottom">
+                    <span class="order-card__meta">
+                        <span th:text="${o.itemCount()} + ' ks'">2 ks</span>
+                        <span aria-hidden="true">·</span>
+                        <span th:text="${#temporals.format(o.createdAt(), 'dd.MM. HH:mm')}">01.01. 12:00</span>
+                    </span>
+                    <span class="order-card__price"
+                          th:text="${#numbers.formatDecimal(o.totalPrice(), 1, 2)} + ' €'">12,90 €</span>
+                </div>
+
+                <span class="order-card__more">
+                    Detail <span class="order-card__chevron" aria-hidden="true">›</span>
+                </span>
+            </a>
+        </li>
+    </ul>
+
+    <p class="delivery__empty" th:if="${orders.isEmpty()}">
+        Nenašli sa žiadne objednávky.
+    </p>
+</section>
+</body>
+</html>

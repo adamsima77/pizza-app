@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'profile')}">
+<head>
+    <title>Môj profil · Pizzeria</title>
+</head>
+<body>
+
+<section class="profile" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+
+    <h1 class="profile__title">Môj profil</h1>
+
+    <p class="profile__flash" role="status" th:if="${flashSuccess != null}" th:text="${flashSuccess}"></p>
+
+    <!-- Osobné údaje -->
+    <form class="profile__card" method="post" th:action="@{/profile}" th:object="${profile}"
+          data-live-validate novalidate>
+        <h2 class="profile__card-title">Osobné údaje</h2>
+
+        <div class="field">
+            <label class="profile__label" for="email">E-mail</label>
+            <input class="profile__input" id="email" type="email" readonly
+                   th:value="${currentUser.username}" aria-describedby="email-help">
+            <p class="profile__help" id="email-help">E-mail nie je možné zmeniť.</p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="name">Meno</label>
+            <input class="profile__input" type="text" th:field="*{name}" th:errorclass="is-invalid"
+                   autocomplete="given-name"
+                   data-required="Meno je povinné."
+                   data-max="100" data-size-message="Meno môže mať najviac 100 znakov.">
+            <p class="profile__error" data-error-for="name" role="alert"
+               th:text="${#fields.hasErrors('name')} ? ${#fields.errors('name')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="surname">Priezvisko</label>
+            <input class="profile__input" type="text" th:field="*{surname}" th:errorclass="is-invalid"
+                   autocomplete="family-name"
+                   data-required="Priezvisko je povinné."
+                   data-max="100" data-size-message="Priezvisko môže mať najviac 100 znakov.">
+            <p class="profile__error" data-error-for="surname" role="alert"
+               th:text="${#fields.hasErrors('surname')} ? ${#fields.errors('surname')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="telephone">Telefón <span class="profile__optional">(nepovinné)</span></label>
+            <input class="profile__input" type="tel" th:field="*{telephone}" th:errorclass="is-invalid"
+                   autocomplete="tel" inputmode="tel" placeholder="+421 900 123 456"
+                   data-pattern="^\+?[0-9 ]{9,15}$"
+                   data-pattern-message="Zadajte platné telefónne číslo, napr. +421 900 123 456.">
+            <p class="profile__error" data-error-for="telephone" role="alert"
+               th:text="${#fields.hasErrors('telephone')} ? ${#fields.errors('telephone')[0]} : ''"></p>
+        </div>
+
+        <button type="submit" class="profile__btn">Uložiť zmeny</button>
+    </form>
+
+    <!-- Zmena hesla -->
+    <form class="profile__card" method="post" th:action="@{/profile/password}" th:object="${passwordForm}"
+          data-live-validate novalidate>
+        <h2 class="profile__card-title">Zmena hesla</h2>
+
+        <div class="field">
+            <label class="profile__label" for="currentPassword">Aktuálne heslo</label>
+            <input class="profile__input" type="password" th:field="*{currentPassword}" th:errorclass="is-invalid"
+                   autocomplete="current-password"
+                   data-required="Zadajte aktuálne heslo.">
+            <p class="profile__error" data-error-for="currentPassword" role="alert"
+               th:text="${#fields.hasErrors('currentPassword')} ? ${#fields.errors('currentPassword')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="newPassword">Nové heslo</label>
+            <input class="profile__input" type="password" th:field="*{newPassword}" th:errorclass="is-invalid"
+                   autocomplete="new-password"
+                   data-required="Zadajte nové heslo."
+                   data-min="8" data-max="72" data-size-message="Heslo musí mať 8 až 72 znakov.">
+            <p class="profile__error" data-error-for="newPassword" role="alert"
+               th:text="${#fields.hasErrors('newPassword')} ? ${#fields.errors('newPassword')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="confirmPassword">Zopakujte nové heslo</label>
+            <input class="profile__input" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid"
+                   autocomplete="new-password"
+                   data-required="Zopakujte nové heslo."
+                   data-match="newPassword" data-match-message="Heslá sa nezhodujú.">
+            <p class="profile__error" data-error-for="confirmPassword" role="alert"
+               th:text="${#fields.hasErrors('confirmPassword')} ? ${#fields.errors('confirmPassword')[0]} : ''"></p>
+        </div>
+
+        <button type="submit" class="profile__btn">Zmeniť heslo</button>
+    </form>
+
+    <script th:src="@{/javascript/live-validation.js}" defer></script>
+</section>
+
+</body>
+</html>

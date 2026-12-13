@@ -15,15 +15,14 @@
 
         <nav class="navbar__menu" aria-label="Hlavné menu">
             <a class="nav__link" th:href="@{/pizzas}">Menu</a>
+
             <th:block th:if="${currentUser == null}">
                 <a class="btn btn--ghost" th:href="@{/login}">Prihlásiť</a>
                 <a class="btn btn--accent" th:href="@{/register}">Registrácia</a>
             </th:block>
 
-
-
             <th:block th:if="${currentUser != null}">
-                <a class="nav__link nav__account" th:href="@{/dashboard}" aria-label="Môj účet">
+                <a class="nav__link nav__account" th:href="@{${currentUser.homePath}}" aria-label="Môj účet">
                     <svg class="nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                          aria-hidden="true" focusable="false">
@@ -32,7 +31,6 @@
                     </svg>
                     <span class="nav__account-name" th:text="${currentUser.fullName}">Meno</span>
                 </a>
-                <a class="nav__link" th:if="${currentUser.hasRole('ADMIN')}" th:href="@{/admin}">Admin</a>
                 <form th:action="@{/logout}" method="post" class="navbar__logout">
                     <button class="btn btn--ghost" type="submit">Odhlásiť</button>
                 </form>

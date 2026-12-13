@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'delivery')}">
+<head>
+    <title th:text="'Objednávka #' + ${order.shortId()} + ' · Pizzeria'">Objednávka · Pizzeria</title>
+</head>
+<body>
+
+<section class="courier-detail" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/delivery-detail.css}">
+
+    <a class="courier-detail__back" th:href="@{/delivery}">
+        <span aria-hidden="true">‹</span> Moje objednávky
+    </a>
+
+    <p class="courier-detail__flash courier-detail__flash--ok" role="status"
+       th:if="${flashSuccess != null}" th:text="${flashSuccess}"></p>
+    <p class="courier-detail__flash courier-detail__flash--error" role="alert"
+       th:if="${flashError != null}" th:text="${flashError}"></p>
+    <div class="courier-detail__panel">
+    <header class="courier-detail__head">
+        <div>
+            <h1 class="courier-detail__id" th:text="'#' + ${order.shortId()}">#ABCD1234</h1>
+            <p class="courier-detail__time"
+               th:text="${#temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</p>
+        </div>
+        <span class="courier-detail__status" th:text="${order.statusName()}"
+              th:attr="data-status=${order.statusSlug()}">Stav</span>
+    </header>
+
+    <section class="courier-detail__card">
+        <h2 class="courier-detail__card-title">Zákazník</h2>
+        <p class="courier-detail__card-main" th:text="${order.customerName()}">Meno Priezvisko</p>
+        <p class="courier-detail__card-sub" th:text="${order.customerEmail()}">email@example.com</p>
+        <div class="courier-detail__card-links">
+            <a class="courier-detail__link" th:href="'tel:' + ${order.phoneHref()}">
+                <span aria-hidden="true">📞</span>
+                <span th:text="${order.customerPhone()}">+421 900 000 000</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="courier-detail__card">
+        <h2 class="courier-detail__card-title">Adresa doručenia</h2>
+        <p class="courier-detail__card-main" th:text="${order.street()}">Ulica 1</p>
+        <p class="courier-detail__card-sub" th:text="${order.zipCity()}">949 01 Nitra</p>
+        <div class="courier-detail__card-links">
+            <a class="courier-detail__link" th:href="${order.mapsUrl()}" target="_blank" rel="noopener noreferrer">
+                <span aria-hidden="true">🧭</span> Navigovať
+            </a>
+        </div>
+    </section>
+
+    <section class="courier-detail__card courier-detail__card--note" th:if="${order.customerNote() != null}">
+        <h2 class="courier-detail__card-title">Poznámka zákazníka</h2>
+        <p class="courier-detail__note" th:text="${order.customerNote()}">Poznámka</p>
+    </section>
+
+    <section class="courier-detail__card">
+        <h2 class="courier-detail__card-title">
+            Položky
+            <span class="courier-detail__card-count" th:text="'(' + ${order.itemCount()} + ' ks)'">(2 ks)</span>
+        </h2>
+        <ul class="courier-detail__items">
+            <li class="courier-detail__item" th:each="i : ${order.items()}">
+                <span class="courier-detail__item-qty" th:text="${i.quantity()} + '×'">2×</span>
+                <span class="courier-detail__item-body">
+                    <span class="courier-detail__item-title" th:text="${i.pizzaTitle()}">Margherita</span>
+                    <span class="courier-detail__item-meta"
+                          th:text="${i.sizeName()} + ' · ' + ${i.sizeDiameterCm()} + ' cm'">Veľká · 32 cm</span>
+                </span>
+                <span class="courier-detail__item-price"
+                      th:text="${#numbers.formatDecimal(i.lineTotal(), 1, 2)} + ' €'">9,80 €</span>
+            </li>
+        </ul>
+        <p class="courier-detail__total">
+            <span>Spolu</span>
+            <strong th:text="${#numbers.formatDecimal(order.totalPrice(), 1, 2)} + ' €'">19,60 €</strong>
+        </p>
+    </section>
+
+    <section class="courier-detail__card">
+        <h2 class="courier-detail__card-title">História stavov</h2>
+        <ol class="courier-detail__timeline">
+            <li class="courier-detail__timeline-item" th:each="h, st : ${order.history()}"
+                th:classappend="${st.last} ? 'courier-detail__timeline-item--current'">
+                <span th:text="${h.statusName()}">Nová</span>
+                <span class="courier-detail__timeline-time"
+                      th:text="${#temporals.format(h.createdAt(), 'dd.MM. HH:mm')}">01.01. 12:00</span>
+            </li>
+        </ol>
+    </section>
+    </div>
+    <div class="courier-detail__actions" th:if="${!order.actions().isEmpty()}">
+        <th:block th:each="a : ${order.actions()}">
+
+            <form class="courier-detail__action-form" method="post" th:unless="${a.danger()}"
+                  th:action="@{/delivery/{id}/status(id=${order.identifier()})}">
+                <input type="hidden" name="status" th:value="${a.slug()}">
+                <button type="submit" class="courier-detail__btn courier-detail__btn--primary"
+                        th:text="${a.label()}">Akcia</button>
+            </form>
+
+            <div class="courier-detail__action-form" th:if="${a.danger()}">
+                <button type="button" class="courier-detail__btn courier-detail__btn--danger"
+                        data-modal-open="cancel-order-modal"
+                        data-modal-name="status"
+                        th:attr="data-modal-action=@{/delivery/{id}/status(id=${order.identifier()})},data-modal-value=${a.slug()}"
+                        th:text="${a.label()}">Zrušiť objednávku</button>
+            </div>
+
+        </th:block>
+    </div>
+
+    <div th:replace="~{fragments/delete-modal :: deleteModal('cancel-order-modal',
+            'Zrušiť objednávku #' + ${order.shortId()} + '?',
+            'Naozaj chcete túto objednávku zrušiť? Túto akciu nemôžete vrátiť späť.',
+            'Áno, zrušiť',
+            'Ponechať')}"></div>
+</section>
+
+</body>
+</html>

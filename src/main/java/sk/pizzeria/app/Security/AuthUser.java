@@ -30,4 +30,11 @@ public class AuthUser extends User {
         return getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(normalized));
     }
+
+    public String getHomePath() {
+        if (hasRole("ADMIN")) return "/admin";
+        if (hasRole("COOK")) return "/kitchen";
+        if (hasRole("COURIER")) return "/delivery";
+        return "/dashboard";
+    }
 }

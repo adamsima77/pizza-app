@@ -4,6 +4,8 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import sk.pizzeria.app.Dtos.PasswordChangeDto;
+import sk.pizzeria.app.Dtos.ProfileDto;
 import sk.pizzeria.app.Dtos.RegisterDto;
 import sk.pizzeria.app.Entities.User;
 import sk.pizzeria.app.Repositories.RoleRepository;
@@ -42,5 +44,33 @@ public class UserService {
         user.setUserState(userStateRepository.findBySlug(DEFAULT_STATE)
                 .orElseThrow(() -> new IllegalStateException("V DB chýba stav '" + DEFAULT_STATE + "'")));
         return userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public ProfileDto getProfile(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Používateľ neexistuje"));
+        return new ProfileDto(user.getName(), user.getSurname(), user.getTelephone());
+    }
+
+    @Transactional
+    public void updateProfile(Long userId, ProfileDto dto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Používateľ neexistuje"));
+        user.setName(dto.getName().trim());
+        user.setSurname(dto.getSurname().trim());
+        user.setTelephone(dto.getTelephone() == null || dto.getTelephone().isBlank()
+                ? null : dto.getTelephone().trim());
+    }
+
+    @Transactional
+    public boolean changePassword(Long userId, PasswordChangeDto dto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Používateľ neexistuje"));
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+            return false;
+        }
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        return true;
     }
 }

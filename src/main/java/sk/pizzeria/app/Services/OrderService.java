@@ -2,10 +2,14 @@ package sk.pizzeria.app.Services;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import sk.pizzeria.app.Dtos.CourierOrderCardDto;
 import sk.pizzeria.app.Dtos.DeliveryAddressDto;
 import sk.pizzeria.app.Dtos.OrderDto;
 import sk.pizzeria.app.Dtos.OrderItemDto;
+import sk.pizzeria.app.Dtos.StatusOptionDto;
 import sk.pizzeria.app.Entities.*;
 import sk.pizzeria.app.Exceptions.EmptyCartException;
 import sk.pizzeria.app.Exceptions.UnavailableItemsException;
@@ -13,7 +17,6 @@ import sk.pizzeria.app.Repositories.CartRepository;
 import sk.pizzeria.app.Repositories.OrderRepository;
 import sk.pizzeria.app.Repositories.StatusRepository;
 import sk.pizzeria.app.Repositories.UserRepository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,6 +28,7 @@ public class OrderService {
 
     private static final String STATUS_NEW = "new";
     private static final int MAX_NOTE_LENGTH = 500;
+    private static final int SHORT_ID_LENGTH = 8;
 
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
@@ -139,6 +143,50 @@ public class OrderService {
                 o.getDeliveryStreet(), o.getDeliveryHouseNumber(),
                 o.getDeliveryZip(), o.getDeliveryCity(),
                 o.getCustomerNote(), o.getTotalPrice(), items);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<CourierOrderCardDto> getCourierOrders(Long courierId, String statusSlug, String query) {
+        String slug = statusSlug == null ? "" : statusSlug.trim();
+        String q = query == null ? "" : query.trim();
+
+        return orderRepository.findForCourier(courierId, slug, q).stream()
+                .map(this::toCourierCard)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatusOptionDto> getStatusOptions() {
+        return statusRepository.findAll(Sort.by("id")).stream()
+                .map(s -> new StatusOptionDto(s.getSlug(), s.getName()))
+                .toList();
+    }
+
+    private CourierOrderCardDto toCourierCard(Order o) {
+        String id = o.getIdentifier();
+        String shortId = id.length() > SHORT_ID_LENGTH
+                ? id.substring(0, SHORT_ID_LENGTH).toUpperCase()
+                : id.toUpperCase();
+
+        int itemCount = o.getItems().stream()
+                .mapToInt(OrderItem::getQuantity)
+                .sum();
+
+        String address = o.getDeliveryStreet() + " " + o.getDeliveryHouseNumber()
+                + ", " + o.getDeliveryZip() + " " + o.getDeliveryCity();
+
+        return new CourierOrderCardDto(
+                id,
+                shortId,
+                o.getCustomerName() + " " + o.getCustomerSurname(),
+                address,
+                o.getTotalPrice(),
+                itemCount,
+                o.getStatus().getName(),
+                o.getStatus().getSlug(),
+                o.getCreatedAt()
+        );
     }
 
     private boolean isAvailable(CartItem item) {

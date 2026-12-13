@@ -1,22 +1,20 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'none')}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prístup zamietnutý (403)</title>
-    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <title>Prístup zamietnutý · Pizzeria</title>
 </head>
 <body>
-<main class="page">
-    <div class="container">
-        <div class="card card--narrow">
-            <h1>403 – Prístup zamietnutý</h1>
-            <div class="alert alert--error" th:text="${message} ?: 'Na túto sekciu alebo akciu nemáš dostatočné oprávnenie.'">
-                Chyba 403
-            </div>
-            <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>
-        </div>
-    </div>
-</main>
+
+<section class="error-page" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/error-page.css}">
+
+    <p class="error-page__code">403</p>
+    <h1 class="error-page__title">Sem nemáte prístup</h1>
+    <p class="error-page__text">Táto stránka alebo objednávka vám nie je pridelená.</p>
+    <a class="error-page__btn"
+       th:href="${currentUser != null} ? @{${currentUser.homePath}} : @{/}">Späť domov</a>
+</section>
+
 </body>
 </html>

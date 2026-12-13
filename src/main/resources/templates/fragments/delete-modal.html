@@ -1,0 +1,23 @@
+<dialog class="confirm-modal" xmlns:th="http://www.thymeleaf.org"
+        th:fragment="deleteModal(id, title, text, confirmLabel, cancelLabel)"
+        th:id="${id}"
+        th:attr="aria-labelledby=${id} + '-title',aria-describedby=${id} + '-text'">
+    <link rel="stylesheet" th:href="@{/css/confirm-modal.css}">
+
+    <form class="confirm-modal__form" method="post" th:action="@{/}">
+        <input type="hidden" class="confirm-modal__field">
+
+        <span class="confirm-modal__icon" aria-hidden="true">⚠️</span>
+        <h2 class="confirm-modal__title" th:id="${id} + '-title'" th:text="${title}">Naozaj?</h2>
+        <p class="confirm-modal__text" th:id="${id} + '-text'" th:text="${text}">Táto akcia sa nedá vrátiť.</p>
+
+        <div class="confirm-modal__buttons">
+            <button type="button" class="confirm-modal__btn confirm-modal__btn--cancel"
+                    data-modal-close th:text="${cancelLabel}">Zrušiť</button>
+            <button type="submit" class="confirm-modal__btn confirm-modal__btn--danger"
+                    th:text="${confirmLabel}">Potvrdiť</button>
+        </div>
+    </form>
+
+    <script th:src="@{/javascript/confirm-modal.js}" defer></script>
+</dialog>

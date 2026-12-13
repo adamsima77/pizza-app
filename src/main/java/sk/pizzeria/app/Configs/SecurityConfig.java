@@ -19,23 +19,30 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, RoleBasedSuccessHandler successHandler) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/javascript/**", "/images/**", "/error", "/error/**").permitAll()
-                        .requestMatchers("/", "/login", "/register", "/pizzas", "/pizza/**").permitAll()
-                        .requestMatchers("/kosik", "/cart/**", "/dorucenie", "/potvrdenie", "/objednavka/**").permitAll()
+                        .requestMatchers("/css/**", "/javascript/**", "/images/**",
+                                "/favicon.ico", "/error", "/error/**").permitAll()
+
+                        .requestMatchers("/", "/login", "/register",
+                                "/pizzas", "/pizzas/**", "/pizza/**").permitAll()
+                        .requestMatchers("/kosik", "/cart/**", "/dorucenie", "/potvrdenie",
+                                "/objednavka/**").permitAll()
+
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/kitchen/**").hasAnyRole("COOK", "ADMIN")
                         .requestMatchers("/delivery/**").hasAnyRole("COURIER", "ADMIN")
                         .requestMatchers("/dashboard/**").hasAnyRole("CUSTOMER", "ADMIN")
-                        .anyRequest().permitAll())
+                        .requestMatchers("/profile/**").authenticated()
+                        .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
                         .successHandler(successHandler)
                         .failureHandler((request, response, exception) -> {
+                            String base = request.getContextPath();
                             if (exception instanceof DisabledException) {
-                                response.sendRedirect("/login?inactive");
+                                response.sendRedirect(base + "/login?inactive");
                             } else {
-                                response.sendRedirect("/login?error");
+                                response.sendRedirect(base + "/login?error");
                             }
                         })
                         .permitAll())
