@@ -2,16 +2,15 @@ package sk.pizzeria.app.Services;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import sk.pizzeria.app.Dtos.CourierOrderCardDto;
-import sk.pizzeria.app.Dtos.DeliveryAddressDto;
-import sk.pizzeria.app.Dtos.OrderDto;
-import sk.pizzeria.app.Dtos.OrderItemDto;
-import sk.pizzeria.app.Dtos.StatusOptionDto;
+import sk.pizzeria.app.Dtos.*;
 import sk.pizzeria.app.Entities.*;
 import sk.pizzeria.app.Exceptions.EmptyCartException;
+import sk.pizzeria.app.Exceptions.OrderNotCancellableException;
 import sk.pizzeria.app.Exceptions.UnavailableItemsException;
 import sk.pizzeria.app.Repositories.CartRepository;
 import sk.pizzeria.app.Repositories.OrderRepository;
@@ -26,9 +25,14 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class OrderService {
 
+    public static final List<Integer> PAGE_SIZES = List.of(5, 10, 20, 50);
+
     private static final String STATUS_NEW = "new";
+    private static final String STATUS_CANCELLED = "cancelled";
     private static final int MAX_NOTE_LENGTH = 500;
     private static final int SHORT_ID_LENGTH = 8;
+    private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final int SUMMARY_MAX_ITEMS = 3;
 
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
@@ -163,11 +167,85 @@ public class OrderService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public PageDto<MyOrderCardDto> getMyOrders(Long userId, MyOrdersFilterDto filter) {
+        String slug = clean(filter.getStatus());
+        String q = clean(filter.getQ());
+        int size = PAGE_SIZES.contains(filter.getSize()) ? filter.getSize() : DEFAULT_PAGE_SIZE;
+        int page = Math.max(filter.getPage(), 1);
+
+        Sort sort = Sort.by(Sort.Direction.DESC, "id");
+        Page<Order> result = orderRepository.findForUser(userId, slug, q, PageRequest.of(page - 1, size, sort));
+
+        if (result.getTotalPages() > 0 && page > result.getTotalPages()) {
+            page = result.getTotalPages();
+            result = orderRepository.findForUser(userId, slug, q, PageRequest.of(page - 1, size, sort));
+        }
+
+        List<Order> orders = result.getContent();
+        if (!orders.isEmpty()) {
+            orderRepository.fetchItems(orders.stream().map(Order::getId).toList());
+        }
+
+        List<MyOrderCardDto> cards = orders.stream()
+                .map(this::toMyOrderCard)
+                .toList();
+
+        return new PageDto<>(cards, page, size, result.getTotalPages(), result.getTotalElements());
+    }
+
+    @Transactional
+    public void cancelOrder(String identifier, Long userId) {
+        Order order = orderRepository.findForUpdateByIdentifierAndUserId(identifier, userId)
+                .orElseThrow(() -> new EntityNotFoundException("Objednávka neexistuje"));
+
+        if (!STATUS_NEW.equals(order.getStatus().getSlug())) {
+            throw new OrderNotCancellableException();
+        }
+
+        Status cancelled = statusRepository.findBySlug(STATUS_CANCELLED)
+                .orElseThrow(() -> new IllegalStateException("Chýba status so slugom " + STATUS_CANCELLED));
+        User user = userRepository.getReferenceById(userId);
+
+        order.setStatus(cancelled);
+
+        OrderStatusHistory history = new OrderStatusHistory();
+        history.setStatus(cancelled);
+        history.setChangedBy(user);
+        order.addStatusHistory(history);
+    }
+
+    private MyOrderCardDto toMyOrderCard(Order o) {
+        int itemCount = o.getItems().stream()
+                .mapToInt(OrderItem::getQuantity)
+                .sum();
+
+        String summary = o.getItems().stream()
+                .limit(SUMMARY_MAX_ITEMS)
+                .map(i -> i.getQuantity() + "× " + i.getPizzaTitle())
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("");
+        if (o.getItems().size() > SUMMARY_MAX_ITEMS) {
+            summary += ", …";
+        }
+
+        String statusSlug = o.getStatus().getSlug();
+
+        return new MyOrderCardDto(
+                o.getIdentifier(),
+                shortId(o.getIdentifier()),
+                o.getTotalPrice(),
+                itemCount,
+                summary,
+                o.getStatus().getName(),
+                statusSlug,
+                o.getCreatedAt(),
+                STATUS_NEW.equals(statusSlug)
+        );
+    }
+
     private CourierOrderCardDto toCourierCard(Order o) {
         String id = o.getIdentifier();
-        String shortId = id.length() > SHORT_ID_LENGTH
-                ? id.substring(0, SHORT_ID_LENGTH).toUpperCase()
-                : id.toUpperCase();
 
         int itemCount = o.getItems().stream()
                 .mapToInt(OrderItem::getQuantity)
@@ -178,7 +256,7 @@ public class OrderService {
 
         return new CourierOrderCardDto(
                 id,
-                shortId,
+                shortId(id),
                 o.getCustomerName() + " " + o.getCustomerSurname(),
                 address,
                 o.getTotalPrice(),
@@ -187,6 +265,16 @@ public class OrderService {
                 o.getStatus().getSlug(),
                 o.getCreatedAt()
         );
+    }
+
+    private String shortId(String identifier) {
+        return identifier.length() > SHORT_ID_LENGTH
+                ? identifier.substring(0, SHORT_ID_LENGTH).toUpperCase()
+                : identifier.toUpperCase();
+    }
+
+    private String clean(String value) {
+        return value == null ? "" : value.trim();
     }
 
     private boolean isAvailable(CartItem item) {
@@ -209,5 +297,63 @@ public class OrderService {
         String t = note.trim();
         if (t.isEmpty()) return null;
         return t.length() > MAX_NOTE_LENGTH ? t.substring(0, MAX_NOTE_LENGTH) : t;
+    }
+
+    @Transactional(readOnly = true)
+    public CustomerOrderDetailDto getCustomerOrderDetail(String identifier, Long userId) {
+        Order o = orderRepository.findOrderWithItemsByIdentifier(identifier)
+                .orElseThrow(() -> new EntityNotFoundException("Objednávka neexistuje"));
+
+        if (o.getUser() == null || !o.getUser().getId().equals(userId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Nemáte oprávnenie zobraziť túto objednávku.");
+        }
+
+        orderRepository.fetchStatusHistory(o.getId());
+        int itemCount = o.getItems().stream()
+                .mapToInt(OrderItem::getQuantity)
+                .sum();
+
+        List<CustomerOrderDetailDto.CustomerOrderItemDto> items = o.getItems().stream()
+                .map(i -> new CustomerOrderDetailDto.CustomerOrderItemDto(
+                        i.getPizzaTitle(),
+                        i.getSizeName(),
+                        i.getSizeDiameterCm(),
+                        i.getQuantity(),
+                        i.getUnitPrice().multiply(BigDecimal.valueOf(i.getQuantity()))
+                ))
+                .toList();
+
+        List<CustomerOrderDetailDto.CustomerOrderHistoryDto> history = o.getStatusHistory().stream()
+                .sorted(java.util.Comparator.comparing(OrderStatusHistory::getCreatedAt))
+                .map(h -> new CustomerOrderDetailDto.CustomerOrderHistoryDto(
+                        h.getStatus().getName(),
+                        h.getCreatedAt()
+                ))
+                .toList();
+
+        String fullName = (o.getCustomerName() + " " + o.getCustomerSurname()).trim();
+        String phone = o.getCustomerTelephone() != null ? o.getCustomerTelephone() : "";
+        String phoneHref = phone.replaceAll("[^+0-9]", "");
+        String street = (o.getDeliveryStreet() + " " + o.getDeliveryHouseNumber()).trim();
+        String zipCity = (o.getDeliveryZip() + " " + o.getDeliveryCity()).trim();
+
+        return new CustomerOrderDetailDto(
+                o.getIdentifier(),
+                shortId(o.getIdentifier()),
+                o.getCreatedAt(),
+                o.getStatus().getName(),
+                o.getStatus().getSlug(),
+                fullName,
+                o.getCustomerEmail(),
+                phone,
+                phoneHref,
+                street,
+                zipCity,
+                o.getCustomerNote(),
+                itemCount,
+                o.getTotalPrice(),
+                items,
+                history
+        );
     }
 }

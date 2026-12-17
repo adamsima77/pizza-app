@@ -24,6 +24,7 @@ public class CartService {
     private final PizzaVariantRepository pizzaVariantRepository;
     private final PizzaImageRepository pizzaImageRepository;
     private final OrderRepository orderRepository;
+    private final AddressRepository addressRepository;
 
     private static final int MAX_QTY = 20;
 
@@ -64,9 +65,16 @@ public class CartService {
         if (userId == null) {
             return new DeliveryAddressDto();
         }
-        return orderRepository.findFirstByUserIdOrderByIdDesc(userId)
-                .map(DeliveryAddressDto::from)
-                .orElseGet(DeliveryAddressDto::new);
+
+        User user = userRepository.findById(userId).orElse(null);
+
+        return addressRepository.findAllByUserIdOrderByDefaultAddressDescIdDesc(userId)
+                .stream()
+                .findFirst()
+                .map(address -> DeliveryAddressDto.from(address, user))
+                .orElseGet(() -> orderRepository.findFirstByUserIdOrderByIdDesc(userId)
+                        .map(DeliveryAddressDto::from)
+                        .orElseGet(() -> DeliveryAddressDto.fromUser(user)));
     }
 
     @Transactional

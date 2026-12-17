@@ -35,6 +35,6 @@ public class AuthUser extends User {
         if (hasRole("ADMIN")) return "/admin";
         if (hasRole("COOK")) return "/kitchen";
         if (hasRole("COURIER")) return "/delivery";
-        return "/dashboard";
+        return "/objednavky/zakaznik";
     }
 }

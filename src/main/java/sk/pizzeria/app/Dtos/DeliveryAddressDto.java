@@ -7,7 +7,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import sk.pizzeria.app.Entities.Address;
 import sk.pizzeria.app.Entities.Order;
+import sk.pizzeria.app.Entities.User;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -68,6 +70,28 @@ public class DeliveryAddressDto implements Serializable {
         return d;
     }
 
+    public static DeliveryAddressDto from(Address a, User u) {
+        DeliveryAddressDto d = fromUser(u);
+        if (a != null) {
+            d.setDeliveryCity(a.getCity());
+            d.setDeliveryStreet(a.getStreet());
+            d.setDeliveryHouseNumber(a.getHouseNumber());
+            d.setDeliveryZip(a.getZip());
+        }
+        return d;
+    }
+
+    public static DeliveryAddressDto fromUser(User u) {
+        DeliveryAddressDto d = new DeliveryAddressDto();
+        if (u != null) {
+            d.setCustomerName(u.getName());
+            d.setCustomerSurname(u.getSurname());
+            d.setCustomerEmail(u.getEmail());
+            d.setCustomerTelephone(u.getTelephone());
+        }
+        return d;
+    }
+
     public DeliveryAddressDto normalize() {
         customerName = trim(customerName);
         customerSurname = trim(customerSurname);
@@ -84,4 +108,3 @@ public class DeliveryAddressDto implements Serializable {
         return s == null ? null : s.trim();
     }
 }
-

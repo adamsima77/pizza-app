@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'profile')}">
+<head>
+    <title>Adresa · Pizzeria</title>
+</head>
+<body>
+
+<section class="profile" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+
+    <h1 class="profile__title" th:text="${formTitle}">Adresa</h1>
+
+    <form class="profile__card" method="post" th:action="@{${formAction}}" th:object="${address}"
+          data-live-validate novalidate>
+
+        <div class="field">
+            <label class="profile__label" for="street">Ulica</label>
+            <input class="profile__input" type="text" th:field="*{street}" th:errorclass="is-invalid"
+                   autocomplete="address-line1"
+                   data-required="Ulica je povinná."
+                   data-max="255" data-size-message="Ulica môže mať najviac 255 znakov.">
+            <p class="profile__error" data-error-for="street" role="alert"
+               th:text="${#fields.hasErrors('street')} ? ${#fields.errors('street')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="houseNumber">Číslo domu</label>
+            <input class="profile__input" type="text" th:field="*{houseNumber}" th:errorclass="is-invalid"
+                   data-required="Číslo domu je povinné."
+                   data-max="30" data-size-message="Číslo domu môže mať najviac 30 znakov.">
+            <p class="profile__error" data-error-for="houseNumber" role="alert"
+               th:text="${#fields.hasErrors('houseNumber')} ? ${#fields.errors('houseNumber')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="zip">PSČ</label>
+            <input class="profile__input" type="text" th:field="*{zip}" th:errorclass="is-invalid"
+                   autocomplete="postal-code" inputmode="numeric" placeholder="949 01"
+                   data-required="PSČ je povinné."
+                   data-pattern="^\d{3}\s?\d{2}$"
+                   data-pattern-message="Zadajte platné PSČ, napr. 949 01.">
+            <p class="profile__error" data-error-for="zip" role="alert"
+               th:text="${#fields.hasErrors('zip')} ? ${#fields.errors('zip')[0]} : ''"></p>
+        </div>
+
+        <div class="field">
+            <label class="profile__label" for="city">Mesto</label>
+            <input class="profile__input" type="text" th:field="*{city}" th:errorclass="is-invalid"
+                   autocomplete="address-level2"
+                   data-required="Mesto je povinné."
+                   data-max="255" data-size-message="Mesto môže mať najviac 255 znakov.">
+            <p class="profile__error" data-error-for="city" role="alert"
+               th:text="${#fields.hasErrors('city')} ? ${#fields.errors('city')[0]} : ''"></p>
+        </div>
+
+        <div class="field" th:unless="${address.current}">
+            <label class="profile__label profile__label--check">
+                <input type="checkbox" th:field="*{current}">
+                Nastaviť ako aktuálnu adresu
+            </label>
+        </div>
+
+        <div class="profile__actions">
+            <button type="submit" class="profile__btn">Uložiť</button>
+            <a class="profile__btn profile__btn--ghost" th:href="@{/profile#addresses}">Zrušiť</a>
+        </div>
+    </form>
+
+    <script th:src="@{/javascript/live-validation.js}" defer></script>
+</section>
+
+</body>
+</html>

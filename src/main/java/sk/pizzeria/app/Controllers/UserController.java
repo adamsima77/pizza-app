@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.pizzeria.app.Dtos.PasswordChangeDto;
 import sk.pizzeria.app.Dtos.ProfileDto;
+import sk.pizzeria.app.Dtos.Toast;
 import sk.pizzeria.app.Security.AuthUser;
 import sk.pizzeria.app.Security.PrincipalRefresher;
+import sk.pizzeria.app.Services.AddressService;
 import sk.pizzeria.app.Services.UserService;
 
 @Controller
@@ -26,12 +28,14 @@ import sk.pizzeria.app.Services.UserService;
 public class UserController {
 
     private final UserService userService;
+    private final AddressService addressService;
     private final PrincipalRefresher principalRefresher;
 
     @GetMapping
     public String profile(@AuthenticationPrincipal AuthUser user, Model model) {
         model.addAttribute("profile", userService.getProfile(user.getId()));
         model.addAttribute("passwordForm", new PasswordChangeDto());
+        model.addAttribute("addresses", addressService.list(user.getId()));
         return "profile/edit";
     }
 
@@ -46,12 +50,20 @@ public class UserController {
                                 HttpServletResponse response) {
         if (binding.hasErrors()) {
             model.addAttribute("passwordForm", new PasswordChangeDto());
+            model.addAttribute("addresses", addressService.list(user.getId()));
             return "profile/edit";
         }
-        userService.updateProfile(user.getId(), profile);
-        principalRefresher.refresh(authentication, request, response);
 
-        redirect.addFlashAttribute("flashSuccess", "Údaje boli uložené.");
+        try {
+            userService.updateProfile(user.getId(), profile);
+            principalRefresher.refresh(authentication, request, response);
+
+            redirect.addFlashAttribute("flashSuccess", "Údaje boli uložené.");
+            redirect.addFlashAttribute("toast", Toast.success("Údaje boli uložené."));
+        } catch (Exception e) {
+            redirect.addFlashAttribute("toast", Toast.error("Nastala neočakávaná chyba. Skús to prosím znova."));
+        }
+
         return "redirect:/profile";
     }
 
@@ -80,11 +92,19 @@ public class UserController {
 
         if (binding.hasErrors()) {
             model.addAttribute("profile", userService.getProfile(user.getId()));
+            model.addAttribute("addresses", addressService.list(user.getId()));
             return "profile/edit";
         }
-        principalRefresher.refresh(authentication, request, response);
 
-        redirect.addFlashAttribute("flashSuccess", "Heslo bolo zmenené.");
+        try {
+            principalRefresher.refresh(authentication, request, response);
+
+            redirect.addFlashAttribute("flashSuccess", "Heslo bolo zmenené.");
+            redirect.addFlashAttribute("toast", Toast.success("Heslo bolo zmenené."));
+        } catch (Exception e) {
+            redirect.addFlashAttribute("toast", Toast.error("Nastala neočakávaná chyba. Skús to prosím znova."));
+        }
+
         return "redirect:/profile";
     }
 }

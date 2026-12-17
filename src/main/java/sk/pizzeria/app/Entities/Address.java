@@ -31,4 +31,7 @@ public class Address extends TimestampedEntity {
 
     @Column(name = "house_number", nullable = false, length = 30)
     private String houseNumber;
+
+    @Column(name = "is_default", nullable = false)
+    private boolean defaultAddress = false;
 }

@@ -34,7 +34,7 @@ public class RoleBasedSuccessHandler extends SavedRequestAwareAuthenticationSucc
             return "/delivery";
         }
         if (roles.contains("ROLE_CUSTOMER")) {
-            return "/dashboard";
+            return "/objednavky/zakaznik";
         }
 
         return super.determineTargetUrl(request, response, authentication);

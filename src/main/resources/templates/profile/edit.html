@@ -95,6 +95,47 @@
         <button type="submit" class="profile__btn">Zmeniť heslo</button>
     </form>
 
+    <section class="profile__card" id="addresses" aria-labelledby="addresses-title">
+        <h2 class="profile__card-title" id="addresses-title">Moje adresy</h2>
+
+        <p class="profile__help" th:if="${#lists.isEmpty(addresses)}">Zatiaľ nemáte uloženú žiadnu adresu.</p>
+
+        <ul class="address-list" th:unless="${#lists.isEmpty(addresses)}">
+            <li class="address" th:each="a : ${addresses}" th:classappend="${a.current} ? 'address--current'">
+                <div class="address__body">
+                    <p class="address__line" th:text="${a.street + ' ' + a.houseNumber}"></p>
+                    <p class="address__line" th:text="${a.zip + ' ' + a.city}"></p>
+                    <span class="address__badge" th:if="${a.current}">Aktuálna</span>
+                </div>
+
+                <div class="address__actions">
+                    <form th:unless="${a.current}" method="post"
+                          th:action="@{/profile/addresses/{id}/current(id=${a.id})}">
+                        <button type="submit" class="profile__btn profile__btn--ghost">Nastaviť ako aktuálnu</button>
+                    </form>
+
+                    <a class="profile__btn profile__btn--ghost"
+                       th:href="@{/profile/addresses/{id}/edit(id=${a.id})}">Upraviť</a>
+
+                    <button type="button" class="profile__btn profile__btn--danger"
+                            data-modal-open="delete-address-modal"
+                            data-modal-name="delete"
+                            th:attr="data-modal-action=@{/profile/addresses/{id}/delete(id=${a.id})},data-modal-value='1'">
+                        Zmazať
+                    </button>
+                </div>
+            </li>
+        </ul>
+
+        <a class="profile__btn" th:href="@{/profile/addresses/new}">Pridať adresu</a>
+    </section>
+
+    <div th:replace="~{fragments/delete-modal :: deleteModal('delete-address-modal',
+            'Zmazať adresu?',
+            'Naozaj chcete zmazať túto adresu? Túto akciu nemôžete vrátiť späť.',
+            'Áno, zmazať',
+            'Ponechať')}"></div>
+
     <script th:src="@{/javascript/live-validation.js}" defer></script>
 </section>
 

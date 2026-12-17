@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'orders')}">
+<head>
+    <title>Moje objednávky · Pizzeria</title>
+</head>
+<body>
+
+<section class="my-orders" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/my-orders.css}">
+
+    <h1 class="my-orders__title">Moje objednávky</h1>
+
+    <p class="my-orders__flash my-orders__flash--ok" role="status"
+       th:if="${flashSuccess != null}" th:text="${flashSuccess}"></p>
+    <p class="my-orders__flash my-orders__flash--error" role="alert"
+       th:if="${flashError != null}" th:text="${flashError}"></p>
+
+    <form class="my-orders__filters" method="get" th:action="@{/objednavky/zakaznik}">
+        <input class="my-orders__input my-orders__input--search" type="search" name="q"
+               placeholder="Hľadať podľa čísla alebo pizze"
+               aria-label="Hľadať objednávku"
+               th:value="${filter.q}">
+
+        <select class="my-orders__input" name="status" aria-label="Stav objednávky">
+            <option value="">Všetky stavy</option>
+            <option th:each="s : ${statuses}"
+                    th:value="${s.slug()}"
+                    th:text="${s.name()}"
+                    th:selected="${s.slug() == filter.status}">Nová</option>
+        </select>
+
+        <select class="my-orders__input" name="size" aria-label="Počet na stránku">
+            <option th:each="n : ${pageSizes}"
+                    th:value="${n}"
+                    th:text="${n} + ' / stranu'"
+                    th:selected="${n == orders.size()}">10 / stranu</option>
+        </select>
+
+        <button type="submit" class="my-orders__btn my-orders__btn--primary">Filtrovať</button>
+        <a class="my-orders__btn my-orders__btn--ghost" th:href="@{/objednavky/zakaznik}">Zrušiť filtre</a>
+    </form>
+
+    <p class="my-orders__count muted" th:if="${!orders.isEmpty()}"
+       th:text="'Nájdených objednávok: ' + ${orders.totalElements()}">Nájdených objednávok: 3</p>
+
+    <div class="my-orders__empty" th:if="${orders.isEmpty()}">
+        <p>Nenašli sa žiadne objednávky.</p>
+    </div>
+
+    <div class="my-orders__grid" th:if="${!orders.isEmpty()}">
+        <article class="my-orders__card" th:each="o : ${orders.content()}">
+            <header class="my-orders__card-head">
+                <div>
+                    <h2 class="my-orders__id">
+                        <a th:href="@{/objednavky/zakaznik/{id}(id=${o.identifier()})}"
+                           th:text="'#' + ${o.shortId()}">#ABCD1234</a>
+                    </h2>
+                    <p class="my-orders__time"
+                       th:text="${#temporals.format(o.createdAt(), 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</p>
+                </div>
+                <span class="my-orders__status" th:text="${o.statusName()}"
+                      th:attr="data-status=${o.statusSlug()}">Nová</span>
+            </header>
+
+            <p class="my-orders__items" th:text="${o.itemsSummary()}">2× Margherita, 1× Salámová</p>
+
+            <p class="my-orders__meta">
+                <span th:text="${o.itemCount()} + ' ks'">3 ks</span>
+                <strong th:text="${#numbers.formatDecimal(o.totalPrice(), 1, 2)} + ' €'">19,60 €</strong>
+            </p>
+
+            <footer class="my-orders__actions">
+                <a class="my-orders__btn my-orders__btn--primary"
+                   th:href="@{/objednavky/zakaznik/{id}(id=${o.identifier()})}">Detail</a>
+
+                <button type="button" class="my-orders__btn my-orders__btn--danger"
+                        th:if="${o.canCancel()}"
+                        data-modal-open="cancel-order-modal"
+                        data-modal-name="cancel"
+                        th:attr="data-modal-action=@{/objednavky/{id}/zrusit(id=${o.identifier()})},data-modal-value='1'">
+                    Zrušiť objednávku
+                </button>
+            </footer>
+        </article>
+    </div>
+
+    <nav class="my-orders__pager" aria-label="Stránkovanie" th:if="${orders.totalPages() > 1}">
+        <a class="my-orders__page" th:if="${orders.hasPrevious()}"
+           th:href="@{/objednavky/zakaznik(page=${orders.page() - 1}, size=${orders.size()}, status=${filter.status}, q=${filter.q})}"
+           aria-label="Predchádzajúca">‹</a>
+
+        <a class="my-orders__page" th:if="${orders.pageNumbers().get(0) > 1}"
+           th:href="@{/objednavky/zakaznik(page=1, size=${orders.size()}, status=${filter.status}, q=${filter.q})}">1</a>
+        <span class="my-orders__page my-orders__page--gap"
+              th:if="${orders.pageNumbers().get(0) > 2}">…</span>
+
+        <a class="my-orders__page" th:each="p : ${orders.pageNumbers()}"
+           th:classappend="${p == orders.page()} ? 'my-orders__page--current'"
+           th:attr="aria-current=${p == orders.page()} ? 'page'"
+           th:href="@{/objednavky/zakaznik(page=${p}, size=${orders.size()}, status=${filter.status}, q=${filter.q})}"
+           th:text="${p}">1</a>
+
+        <span class="my-orders__page my-orders__page--gap"
+              th:if="${orders.pageNumbers().get(orders.pageNumbers().size() - 1) < orders.totalPages() - 1}">…</span>
+        <a class="my-orders__page"
+           th:if="${orders.pageNumbers().get(orders.pageNumbers().size() - 1) < orders.totalPages()}"
+           th:href="@{/objednavky/zakaznik(page=${orders.totalPages()}, size=${orders.size()}, status=${filter.status}, q=${filter.q})}"
+           th:text="${orders.totalPages()}">9</a>
+
+        <a class="my-orders__page" th:if="${orders.hasNext()}"
+           th:href="@{/objednavky/zakaznik(page=${orders.page() + 1}, size=${orders.size()}, status=${filter.status}, q=${filter.q})}"
+           aria-label="Ďalšia">›</a>
+    </nav>
+
+    <div th:replace="~{fragments/delete-modal :: deleteModal('cancel-order-modal',
+            'Zrušiť objednávku?',
+            'Naozaj chcete túto objednávku zrušiť? Túto akciu nemôžete vrátiť späť.',
+            'Áno, zrušiť',
+            'Ponechať')}"></div>
+</section>
+
+</body>
+</html>
