@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'kitchen-tags')}">
+<head>
+    <title>Tagy · Kuchyňa · Pizzeria</title>
+</head>
+<body>
+
+<section class="delivery" th:fragment="content">
+    <h1 class="delivery__title">Tagy</h1>
+
+    <p class="kform__success" th:if="${success}" th:text="${success}"></p>
+    <p class="kform__errors" th:if="${error}" th:text="${error}"></p>
+
+    <p><a class="delivery__btn" th:href="@{/kitchen/tags/new}">+ Nový tag</a></p>
+
+    <form class="delivery__search" method="get" th:action="@{/kitchen/tags}" role="search">
+        <label for="q" class="delivery__sr">Hľadať podľa názvu</label>
+        <input id="q" name="q" type="search" class="delivery__input"
+               placeholder="Názov tagu…" th:value="${q}" autocomplete="off">
+        <input type="hidden" name="size" th:value="${size}">
+        <button type="submit" class="delivery__btn">Hľadať</button>
+    </form>
+
+    <p class="delivery__count" th:text="${tags.totalElements} + ' tagov'">0 tagov</p>
+
+    <table class="ktable" th:if="${tags.hasContent()}">
+        <thead>
+        <tr>
+            <th>Názov</th>
+            <th class="ktable__num">Počet pízz</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${tags.content}">
+            <td class="ktable__name" th:text="${t.name()}">Vegetariánska</td>
+            <td class="ktable__num">
+                <span class="ktable__count" th:classappend="${t.pizzaCount() == 0} ? 'ktable__count--zero'"
+                      th:text="${t.pizzaCount()}">3</span>
+            </td>
+            <td class="ktable__actions">
+                <a class="chip" th:href="@{/kitchen/tags/{id}(id=${t.id()})}">Detail</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p class="delivery__empty" th:if="${!tags.hasContent()}">Nenašli sa žiadne tagy.</p>
+
+    <nav class="delivery__chips" aria-label="Stránkovanie" th:if="${tags.totalPages > 1}">
+        <a class="chip" th:if="${tags.hasPrevious()}"
+           th:href="@{/kitchen/tags(page=${tags.number},size=${size},q=${q})}">‹ Predošlá</a>
+        <span class="chip chip--active"
+              th:text="${tags.number + 1} + ' / ' + ${tags.totalPages}">1 / 3</span>
+        <a class="chip" th:if="${tags.hasNext()}"
+           th:href="@{/kitchen/tags(page=${tags.number + 2},size=${size},q=${q})}">Ďalšia ›</a>
+    </nav>
+</section>
+</body>
+</html>

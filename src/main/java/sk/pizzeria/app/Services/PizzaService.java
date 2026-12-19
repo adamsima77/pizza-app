@@ -91,7 +91,7 @@ public class PizzaService {
 
     @Transactional(readOnly = true)
     public PizzaListDto getPizza(String slug) {
-        return pizzaRepository.findBySlug(slug).map(this::toDto).orElseThrow(() -> new ResponseStatusException(
+        return pizzaRepository.findBySlugAndDeletedAtIsNull(slug).map(this::toDto).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Pizza so slugom '" + slug + "' neexistuje"));
     }
 }

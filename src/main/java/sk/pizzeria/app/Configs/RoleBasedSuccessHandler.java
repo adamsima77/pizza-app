@@ -28,7 +28,7 @@ public class RoleBasedSuccessHandler extends SavedRequestAwareAuthenticationSucc
             return "/admin";
         }
         if (roles.contains("ROLE_COOK")) {
-            return "/kitchen";
+            return "/kitchen/pizzas";
         }
         if (roles.contains("ROLE_COURIER")) {
             return "/delivery";

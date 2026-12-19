@@ -38,5 +38,31 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
     
     List<Pizza> findByDeletedAtIsNull(Pageable pageable);
 
+    Optional<Pizza> findBySlugAndDeletedAtIsNull(String slug);
+
     Optional<Pizza> findBySlug(String slug);
+
+    @Query("""
+        select p from Pizza p
+        where (:q = '' or lower(p.title) like lower(concat('%', :q, '%')))
+          and (:state = ''
+               or (:state = 'active'  and p.deletedAt is null)
+               or (:state = 'deleted' and p.deletedAt is not null))
+          and (:tag = '' or exists (select 1 from p.tags t where t.name = :tag))
+          and (:ingredient = '' or exists (select 1 from p.ingredients i where i.name = :ingredient))
+          and (:diet <> 'vegan'
+               or (p.ingredients is not empty
+                   and not exists (select 1 from p.ingredients i where i.vegan = false)))
+          and (:diet <> 'vegetarian'
+               or (p.ingredients is not empty
+                   and not exists (select 1 from p.ingredients i
+                                   where i.vegetarian = false and i.vegan = false)))
+        """)
+    Page<Pizza> searchForKitchen(@Param("q") String q,
+                                 @Param("state") String state,
+                                 @Param("tag") String tag,
+                                 @Param("ingredient") String ingredient,
+                                 @Param("diet") String diet,
+                                 Pageable pageable);
+    boolean existsBySlug(String slug);
 }

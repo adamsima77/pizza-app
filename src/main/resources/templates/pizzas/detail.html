@@ -10,12 +10,18 @@
 
     <article class="pizza-detail" th:with="img=${pizza.mainImage()}">
         <div class="pizza-detail__media">
-            <img th:if="${img != null}" th:src="@{${img.fileUrl}}" th:alt="${pizza.title}">
+            <img id="pizza-main-img" th:if="${img != null}" th:src="@{${img.fileUrl}}" th:alt="${pizza.title}">
             <span class="pizza-card__placeholder" th:unless="${img != null}">🍕</span>
 
             <ul class="pizza-detail__thumbs" th:if="${pizza.images.size() > 1}">
-                <li th:each="i : ${pizza.images}">
-                    <img th:src="@{${i.fileUrl}}" th:alt="${pizza.title}" loading="lazy">
+                <li th:each="i, st : ${pizza.images}">
+                    <button type="button"
+                            class="pizza-detail__thumb"
+                            th:classappend="${st.first} ? 'is-active'"
+                            th:data-src="@{${i.fileUrl}}"
+                            th:aria-label="'Zobraziť fotku ' + ${st.count}">
+                        <img th:src="@{${i.fileUrl}}" th:alt="${pizza.title}" loading="lazy">
+                    </button>
                 </li>
             </ul>
         </div>
@@ -77,6 +83,7 @@
             <div class="pizza-detail__html" th:utext="${pizza.htmlDescription}"></div>
         </div>
     </div>
+    <script th:src="@{/javascript/pizza-images.js}" defer></script>
 </section>
 </body>
 </html>

@@ -33,7 +33,7 @@ public class AuthUser extends User {
 
     public String getHomePath() {
         if (hasRole("ADMIN")) return "/admin";
-        if (hasRole("COOK")) return "/kitchen";
+        if (hasRole("COOK")) return "/kitchen/pizzas";
         if (hasRole("COURIER")) return "/delivery";
         return "/objednavky/zakaznik";
     }

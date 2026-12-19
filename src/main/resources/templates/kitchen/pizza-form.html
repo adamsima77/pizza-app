@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'kitchen-pizzas')}">
+<head>
+    <title>Pizza · Kuchyňa · Pizzeria</title>
+</head>
+<body>
+
+<section class="delivery kform" th:fragment="content">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+
+    <h1 class="delivery__title" th:text="${pizza != null} ? ${pizza.title()} : 'Nová pizza'">Nová pizza</h1>
+
+    <p th:if="${pizza != null}">
+        <span class="badge" th:if="${pizza.deleted()}" data-status="cancelled">Vymazaná</span>
+        <span class="badge" th:unless="${pizza.deleted()}" data-status="new">Aktívna</span>
+    </p>
+
+    <form th:object="${form}"
+          th:action="${pizza == null} ? @{/kitchen/pizzas} : @{/kitchen/pizzas/{slug}(slug=${pizza.slug()})}"
+          method="post" enctype="multipart/form-data" class="kform__form" novalidate data-live-validate>
+
+        <div class="kform__errors" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Chyba</p>
+        </div>
+
+        <label class="kform__field field">
+            Názov
+            <input type="text" th:field="*{title}" class="kform__input" maxlength="255"
+                   placeholder="napr. Margherita" required
+                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                   data-required="Názov je povinný"
+                   data-max="255"
+                   data-size-message="Názov môže mať max. 255 znakov">
+            <small class="kform__error" data-error-for="title" aria-live="polite"
+                   th:text="${#fields.hasErrors('title')} ? ${#strings.listJoin(#fields.errors('title'), ' ')} : ''"></small>
+        </label>
+
+        <label class="kform__field field">
+            Krátky popis
+            <textarea th:field="*{mainDescription}" class="kform__input" rows="3" maxlength="2000"
+                      placeholder="Jedna-dve vety o pizzi"
+                      th:classappend="${#fields.hasErrors('mainDescription')} ? 'is-invalid'"
+                      data-max="2000"
+                      data-size-message="Popis môže mať max. 2000 znakov"></textarea>
+            <small class="kform__error" data-error-for="mainDescription" aria-live="polite"
+                   th:text="${#fields.hasErrors('mainDescription')} ? ${#strings.listJoin(#fields.errors('mainDescription'), ' ')} : ''"></small>
+        </label>
+
+        <div class="kform__field">
+            <label for="htmlDescription">HTML popis</label>
+            <div id="html-editor" style="min-height: 220px;"></div>
+            <input type="hidden" id="htmlDescription" th:field="*{htmlDescription}">
+            <small class="kform__error" th:if="${#fields.hasErrors('htmlDescription')}" th:errors="*{htmlDescription}">Chyba</small>
+        </div>
+
+        <fieldset class="kform__group">
+            <legend>Tagy</legend>
+            <div class="kform__chips">
+                <label class="kform__check" th:each="t : ${tags}">
+                    <input type="checkbox" th:field="*{tagIds}" th:value="${t.id()}">
+                    <span th:text="${t.name()}">Tag</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="kform__group">
+            <legend>Ingrediencie</legend>
+            <div class="kform__chips">
+                <label class="kform__check" th:each="i : ${ingredients}">
+                    <input type="checkbox" th:field="*{ingredientIds}" th:value="${i.id()}">
+                    <span th:text="${i.name()}">Ingrediencia</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="kform__group">
+            <legend>Veľkosti a ceny</legend>
+            <div class="kform__variants">
+                <div class="field" th:each="sz, st : ${sizes}">
+                    <input type="hidden" th:field="*{variants[__${st.index}__].sizeId}">
+                    <label class="kform__variant">
+                        <span th:text="${sz.name()} + ' (' + ${sz.diameterCm()} + ' cm)'">Veľká (32 cm)</span>
+                        <span class="kform__price">
+                            <input type="number" step="0.01" min="0.01" class="kform__input"
+                                   placeholder="0,00" th:field="*{variants[__${st.index}__].price}"
+                                   th:classappend="${#fields.hasErrors('variants[__${st.index}__].price')} ? 'is-invalid'"
+                                   data-pattern="^(?!0+(\.0+)?$)[0-9]+(\.[0-9]{1,2})?$"
+                                   data-pattern-message="Zadaj kladnú cenu, max. 2 desatinné miesta.">
+                        </span>
+                    </label>
+                    <small class="kform__error" data-error-for="price" aria-live="polite"
+                           th:text="${#fields.hasErrors('variants[__${st.index}__].price')} ? ${#strings.listJoin(#fields.errors('variants[__${st.index}__].price'), ' ')} : ''"></small>
+                </div>
+            </div>
+            <small class="kform__hint">Prázdna cena = veľkosť sa nepredáva.</small>
+        </fieldset>
+
+        <fieldset class="kform__group">
+            <legend>Fotky</legend>
+            <div class="kform__images" th:if="${pizza != null and !pizza.images().isEmpty()}">
+                <figure class="kform__image" th:each="img : ${pizza.images()}">
+                    <img th:src="@{${img.url()}}" th:alt="${img.name()}">
+                    <label><input type="radio" name="mainImageId" th:value="${img.id()}"
+                                  th:checked="${img.main()}"> Hlavná</label>
+                    <label><input type="checkbox" name="removeImageIds" th:value="${img.id()}"> Odstrániť</label>
+                </figure>
+            </div>
+            <input type="file" name="newImages" class="kform__file"
+                   accept="image/jpeg,image/png,image/webp" multiple>
+            <small class="kform__hint">JPG, PNG alebo WebP, max. 5 MB na súbor. Ak nevyberieš hlavnú, bude to prvá fotka.</small>
+        </fieldset>
+
+        <div class="kform__actions">
+            <button type="submit" class="kform__btn">Uložiť</button>
+            <a class="kform__btn kform__btn--ghost" th:href="@{/kitchen/pizzas}">Späť na zoznam</a>
+        </div>
+    </form>
+
+    <form th:if="${pizza != null}" method="post"
+          th:action="@{/kitchen/pizzas/{slug}/toggle-deleted(slug=${pizza.slug()})}" class="kform__toggle">
+        <button type="submit" class="kform__btn"
+                th:classappend="${pizza.deleted()} ? '' : 'kform__btn--danger'"
+                th:text="${pizza.deleted()} ? 'Obnoviť pizzu' : 'Vymazať pizzu'">Vymazať pizzu</button>
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script th:src="@{/javascript/html-editor.js}"></script>
+    <script th:src="@{/javascript/live-validation.js}"></script>
+</section>
+</body>
+</html>

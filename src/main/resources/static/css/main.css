@@ -212,9 +212,9 @@ img { max-width: 100%; display: block; }
 @media (max-width: 899px) {
     .sidebar {
         position: fixed;
-        top: var(--navbar-height);
+        top: 0;
         left: 0;
-        height: calc(100dvh - var(--navbar-height));
+        height: 100dvh;
         z-index: 60;
         transform: translateX(-100%);
         transition: transform var(--transition);
@@ -2328,4 +2328,430 @@ a.my-orders__page:hover { border-color: var(--color-brand); text-decoration: non
 .address__actions .profile__btn,
 .profile__actions .profile__btn {
     line-height: 1.25;
+}
+/* ===== Kitchen form ===== */
+.kform { max-width: 820px; }
+
+.kform__form {
+    display: grid;
+    gap: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-8);
+}
+
+.kform__field {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.kform__input {
+    width: 100%;
+    font: inherit;
+    font-weight: 400;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+.kform__input::placeholder { color: var(--color-muted); }
+.kform__input:hover { border-color: #d3c08a; }
+.kform__input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 4px var(--color-focus);
+}
+textarea.kform__input { resize: vertical; min-height: 5rem; line-height: var(--line-height); }
+textarea.kform__input--code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: var(--font-size-sm); }
+
+.kform__group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+.kform__group legend {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    padding: 0;
+    margin-bottom: var(--space-3);
+}
+
+/* tagy a ingrediencie ako pilulky */
+.kform__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.kform__check { position: relative; margin: 0; }
+.kform__check input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+.kform__check span {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.kform__check:hover span { border-color: var(--color-brand); }
+.kform__check input:checked + span {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+}
+.kform__check input:checked ~ span {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+}
+.kform__check input:focus-visible ~ span { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+.kform__variants { display: grid; gap: var(--space-3); }
+.kform__variant {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+}
+.kform__price { position: relative; }
+.kform__price .kform__input { padding-right: var(--space-8); text-align: right; background: var(--color-surface); }
+.kform__price::after {
+    content: "€";
+    position: absolute;
+    right: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+/* fotky */
+.kform__images { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
+.kform__image {
+    margin: 0;
+    width: 160px;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    font-size: var(--font-size-sm);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.kform__image img { width: 100%; height: 110px; object-fit: cover; border-radius: var(--radius-sm); }
+.kform__image label { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.kform__image input { accent-color: var(--color-brand); }
+
+.kform__file {
+    width: 100%;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+.kform__file::file-selector-button {
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    color: #fff;
+    background: var(--color-brand);
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-4);
+    margin-right: var(--space-4);
+    cursor: pointer;
+    transition: background var(--transition);
+}
+.kform__file::file-selector-button:hover { background: var(--color-brand-hover); }
+
+.kform__hint { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 400; }
+.kform__error { color: var(--color-error); font-size: var(--font-size-sm); font-weight: 400; }
+.kform__errors {
+    color: var(--color-error);
+    background: var(--color-error-bg);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+}
+.kform__errors p { margin: 0; }
+
+/* tlačidlá */
+.kform__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+.kform__btn {
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    color: #fff;
+    background: var(--color-brand);
+    border: 0;
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-6);
+    cursor: pointer;
+    transition: background var(--transition);
+}
+.kform__btn:hover { background: var(--color-brand-hover); text-decoration: none; }
+.kform__btn--ghost {
+    color: var(--color-text);
+    background: transparent;
+    border: 1px solid var(--color-border);
+}
+.kform__btn--ghost:hover { background: var(--color-bg); }
+.kform__btn--danger { background: var(--color-error); }
+.kform__btn--danger:hover { background: #8f1d17; }
+
+.kform__toggle { margin-top: var(--space-6); }
+
+@media (max-width: 600px) {
+    .kform__form { padding: var(--space-4); }
+    .kform__variant { grid-template-columns: 1fr; }
+}
+.pizza-detail__thumb {
+    padding: 0;
+    border: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.pizza-detail__thumb img { display: block; }
+.pizza-detail__thumb.is-active,
+.pizza-detail__thumb:hover { border-color: #d9480f; }
+.delivery__search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.delivery__search .delivery__input {
+    flex: 1 1 160px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* mobil: všetko pod sebou */
+@media (max-width: 600px) {
+    .delivery__search {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .delivery__search .delivery__input,
+    .delivery__search .delivery__btn {
+        flex: none;
+        width: 100%;
+        min-height: 44px;
+    }
+}@media (max-width: 600px) {
+    .delivery__search {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .delivery__search #q,
+    .delivery__search .delivery__btn {
+        grid-column: 1 / -1;
+    }
+
+    .delivery__search .delivery__input,
+    .delivery__search .delivery__btn {
+        width: 100%;
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+}.delivery__btn {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 0.4rem;
+     min-height: 48px;
+     padding: 0 1.25rem;
+     border: 0;
+     border-radius: 16px;
+     background: #a50d0d;
+     color: #fff;
+     font: inherit;
+     font-weight: 700;
+     line-height: 1;
+     text-decoration: none;
+     cursor: pointer;
+     box-sizing: border-box;
+     transition: background 0.15s, transform 0.1s;
+ }
+
+.delivery__btn:hover {
+    background: #8a0a0a;
+}
+
+.delivery__btn:active {
+    transform: scale(0.98);
+}
+
+.delivery__btn:focus-visible {
+    outline: 3px solid rgba(165, 13, 13, 0.35);
+    outline-offset: 2px;
+}
+.ktable {
+    width: 100%;
+    margin-top: var(--space-4);
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.ktable th,
+.ktable td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ktable thead th {
+    background: var(--color-cream);
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ktable tbody tr {
+    transition: background var(--transition);
+}
+
+.ktable tbody tr:hover {
+    background: var(--color-cream);
+}
+
+.ktable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ktable__name {
+    font-weight: var(--font-weight-medium);
+}
+
+.ktable__num {
+    width: 140px;
+}
+
+.ktable__actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* počet pízz ako "pilulka" */
+.ktable__count {
+    display: inline-block;
+    min-width: 2rem;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-brand-dark);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+}
+
+.ktable__count--zero {
+    background: var(--color-border);
+    color: var(--color-muted);
+}
+
+/* ===== Flash správy ===== */
+.kform__success,
+.kform__errors {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.kform__success {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+    border-color: var(--color-success);
+}
+
+.kform__errors {
+    color: var(--color-error);
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+}
+
+.kform__errors p {
+    margin: 0;
+}
+
+/* ===== Info o použití tagu v detaile ===== */
+.kform__usage {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* ===== Mobil ===== */
+@media (max-width: 600px) {
+    .ktable th,
+    .ktable td {
+        padding: var(--space-2) var(--space-3);
+    }
+    .ktable__num {
+        width: auto;
+    }
+}
+.kform__input.is-invalid {
+    border-color: var(--color-error);
+    background: var(--color-error-bg);
+}
+
+.kform__input.is-invalid:focus-visible {
+    outline-color: var(--color-error);
+}
+
+.kform__error {
+    display: block;
+    min-height: 1.2em;
+    margin-top: var(--space-1);
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+}
+.kform__btn[type="submit"][aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

@@ -5,7 +5,7 @@
     const RULE_SELECTOR = [
         'data-required', 'data-min', 'data-max',
         'data-email', 'data-pattern', 'data-match'
-    ].map((a) => `input[${a}]`).join(', ');
+    ].map((a) => `:is(input, select, textarea)[${a}]`).join(', ');
 
     function validate(input, form) {
         const d = input.dataset;

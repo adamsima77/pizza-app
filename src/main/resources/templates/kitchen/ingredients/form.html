@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'kitchen-ingredients')}">
+<head>
+    <title>Ingrediencia · Kuchyňa · Pizzeria</title>
+</head>
+<body>
+
+<section class="delivery kform" th:fragment="content">
+    <h1 class="delivery__title"
+        th:text="${ingredient != null} ? ${ingredient.name()} : 'Nová ingrediencia'">Nová ingrediencia</h1>
+
+    <p class="kform__success" th:if="${success}" th:text="${success}"></p>
+    <p class="kform__errors" th:if="${error}" th:text="${error}"></p>
+
+    <form th:object="${form}"
+          th:action="${ingredient == null} ? @{/kitchen/ingredients} : @{/kitchen/ingredients/{id}(id=${ingredient.id()})}"
+          method="post" class="kform__form" novalidate data-live-validate>
+
+        <label class="kform__field field">
+            Názov
+            <input type="text" th:field="*{name}" class="kform__input" maxlength="255"
+                   placeholder="napr. Mozzarella" required
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                   data-required="Názov je povinný"
+                   data-max="255"
+                   data-size-message="Názov môže mať max. 255 znakov">
+            <small class="kform__error" data-error-for="name" aria-live="polite"
+                   th:text="${#fields.hasErrors('name')} ? ${#strings.listJoin(#fields.errors('name'), ' ')} : ''"></small>
+        </label>
+
+        <label class="kform__field field">
+            Typ
+            <select th:field="*{type}" class="kform__input" required
+                    th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'"
+                    data-required="Typ je povinný">
+                <option value="">– vyber typ –</option>
+                <option th:each="o : ${typeOptions}" th:value="${o.key}" th:text="${o.value}">Syr</option>
+            </select>
+            <small class="kform__error" data-error-for="type" aria-live="polite"
+                   th:text="${#fields.hasErrors('type')} ? ${#strings.listJoin(#fields.errors('type'), ' ')} : ''"></small>
+        </label>
+
+        <fieldset class="kform__group">
+            <legend>Výživa</legend>
+            <div class="kform__chips">
+                <label class="kform__check">
+                    <input type="checkbox" th:field="*{vegetarian}">
+                    <span>🥬 Vegetariánska</span>
+                </label>
+                <label class="kform__check">
+                    <input type="checkbox" th:field="*{vegan}">
+                    <span>🌱 Vegánska</span>
+                </label>
+            </div>
+            <small class="kform__hint">Vegánska ingrediencia je automaticky aj vegetariánska.</small>
+        </fieldset>
+
+        <div class="kform__actions">
+            <button type="submit" class="kform__btn">Uložiť</button>
+            <a class="kform__btn kform__btn--ghost" th:href="@{/kitchen/ingredients}">Späť na zoznam</a>
+        </div>
+    </form>
+
+    <th:block th:if="${ingredient != null}">
+        <p class="kform__usage" th:if="${ingredient.inUse()}" th:text="${ingredient.usageText()}">
+            Ingrediencia sa používa v 3 pizzách, preto ju nie je možné vymazať.
+        </p>
+
+        <p class="kform__usage" th:unless="${ingredient.inUse()}">
+            Ingrediencia sa nepoužíva v žiadnej pizzi, môžeš ju vymazať.
+        </p>
+
+        <form th:unless="${ingredient.inUse()}" method="post"
+              th:action="@{/kitchen/ingredients/{id}/delete(id=${ingredient.id()})}" class="kform__toggle">
+            <button type="submit" class="kform__btn kform__btn--danger">Vymazať ingredienciu</button>
+        </form>
+    </th:block>
+
+    <script th:src="@{/javascript/live-validation.js}"></script>
+</section>
+</body>
+</html>

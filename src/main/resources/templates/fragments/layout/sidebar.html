@@ -5,17 +5,6 @@
         <span class="muted" th:text="${currentUser.username}">email@example.com</span>
     </div>
 
-    <ul class="sidebar__list" th:if="${currentUser.hasRole('ADMIN') or currentUser.hasRole('COOK')}">
-        <li>
-            <a class="sidebar__link" th:href="@{/pizzas}"
-               th:classappend="${active == 'pizzas'} ? 'sidebar__link--active'">🍕 Menu</a>
-        </li>
-        <li>
-            <a class="sidebar__link" th:href="@{/dashboard}"
-               th:classappend="${active == 'dashboard'} ? 'sidebar__link--active'">🏠 Prehľad</a>
-        </li>
-    </ul>
-
     <th:block th:if="${currentUser.hasRole('CUSTOMER')}">
         <p class="sidebar__title">Zákazník</p>
         <ul class="sidebar__list">
@@ -29,8 +18,18 @@
     <th:block th:if="${currentUser.hasRole('COOK') or currentUser.hasRole('ADMIN')}">
         <p class="sidebar__title">Kuchyňa</p>
         <ul class="sidebar__list">
+            <li><a class="sidebar__link" th:href="@{/kitchen/pizzas}"
+                   th:classappend="${active == 'kitchen-pizzas'} ? 'sidebar__link--active'">🍕 Pizze</a></li>
+            <li><a class="sidebar__link" th:href="@{/kitchen/tags}"
+                   th:classappend="${active == 'kitchen-tags'} ? 'sidebar__link--active'">🏷️ Tagy</a></li>
+            <li><a class="sidebar__link" th:href="@{/kitchen/ingredients}"
+                   th:classappend="${active == 'kitchen-ingredients'} ? 'sidebar__link--active'">🥬 Ingrediencie</a></li>
             <li><a class="sidebar__link" th:href="@{/kitchen}"
                    th:classappend="${active == 'kitchen'} ? 'sidebar__link--active'">👨‍🍳 Objednávky</a></li>
+            <li th:if="${currentUser.hasRole('COOK')}">
+                <a class="sidebar__link" th:href="@{/profile}"
+                   th:classappend="${active == 'profile'} ? 'sidebar__link--active'">👤 Upraviť profil</a>
+            </li>
         </ul>
     </th:block>
 
