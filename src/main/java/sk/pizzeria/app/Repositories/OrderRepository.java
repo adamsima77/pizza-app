@@ -64,8 +64,34 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                             @Param("query") String query,
                             Pageable pageable);
 
+    @Query(value = """
+            select o from Order o
+            join fetch o.status s
+            where (:cookId is null or o.cook.id = :cookId)
+              and (:statusSlug = '' or s.slug = :statusSlug)
+              and (:query = '' or lower(o.identifier) like lower(concat('%', :query, '%')))
+            """,
+            countQuery = """
+            select count(o) from Order o
+            join o.status s
+            where (:cookId is null or o.cook.id = :cookId)
+              and (:statusSlug = '' or s.slug = :statusSlug)
+              and (:query = '' or lower(o.identifier) like lower(concat('%', :query, '%')))
+            """)
+    Page<Order> findForKitchen(@Param("cookId") Long cookId,
+                               @Param("statusSlug") String statusSlug,
+                               @Param("query") String query,
+                               Pageable pageable);
+
     @Query("select distinct o from Order o left join fetch o.items where o.id in :ids")
     List<Order> fetchItems(@Param("ids") Collection<Long> ids);
+
+    @Query(value = """
+        select * from orders o
+        where o.identifier = :identifier
+        for update
+        """, nativeQuery = true)
+    Optional<Order> findForUpdateByIdentifier(@Param("identifier") String identifier);
 
     @Query(value = """
         select * from orders o

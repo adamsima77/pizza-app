@@ -2755,3 +2755,72 @@ textarea.kform__input--code { font-family: ui-monospace, "SFMono-Regular", Menlo
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.ko { --accent: #b3261e; --line: #d9d9d9; max-width: 56rem; margin: 0 auto; padding: 1rem; }
+.ko__muted { opacity: .7; }
+.ko__filters, .ko__chips, .ko__pager, .ko__row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ko__filters input[type=search] { flex: 1 1 14rem; }
+.ko__filters input, .ko__filters select, .ko__filters button, .ko__cancel { padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .4rem; font: inherit; }
+.ko__chips { margin-top: .75rem; }
+.ko__chips a { padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 2rem; text-decoration: none; color: inherit; }
+.ko__chips a.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ko__list { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.ko__ticket { display: grid; gap: .3rem; padding: .9rem 1rem; border: 1px solid var(--line); border-left: .4rem solid var(--accent); border-radius: .4rem; color: inherit; text-decoration: none; }
+.ko__ticket[data-status=ready] { border-left-color: #2e7d32; }
+.ko__ticket[data-status=delivered], .ko__ticket[data-status=cancelled] { border-left-color: #999; }
+.ko__row { justify-content: space-between; }
+.ko__pager { justify-content: center; }
+.ko__item { display: flex; gap: .75rem; padding-bottom: .5rem; border-bottom: 1px dashed var(--line); }
+.ko__note { padding: .8rem 1rem; background: #fff4cc; color: #3d3200; border-radius: .4rem; }
+.ko__cancel { color: #b3261e; background: transparent; cursor: pointer; }
+
+.ko__flow { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.ko__flow li { position: relative; text-align: center; }
+.ko__flow li + li::before { content: ""; position: absolute; top: 1rem; right: 50%; width: 100%; height: 3px; background: var(--line); }
+.ko__flow li.is-done + li::before { background: var(--accent); }
+.ko__flow button { position: relative; z-index: 1; display: grid; justify-items: center; gap: .35rem; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ko__flow button:disabled { cursor: default; }
+.ko__dot { width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid var(--line); background: #fff; box-sizing: border-box; transition: transform .15s; }
+.ko__flow button:enabled:hover .ko__dot, .ko__flow button:focus-visible .ko__dot { transform: scale(1.2); border-color: var(--accent); }
+.is-done .ko__dot { background: var(--accent); border-color: var(--accent); }
+.is-current .ko__dot { border: .65rem solid var(--accent); }
+.is-current button { font-weight: 700; }
+.is-next .ko__dot { border-color: var(--accent); animation: ko-pulse 1.6s infinite; }
+@keyframes ko-pulse { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 .7rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .is-next .ko__dot { animation: none; } .ko__dot { transition: none; } }
+@media (max-width: 600px) {
+    .ko__flow { grid-template-columns: 1fr; gap: .8rem; }
+    .ko__flow li + li::before { display: none; }
+    .ko__flow button { grid-template-columns: 2rem auto 1fr; align-items: center; text-align: left; }
+}
+
+.ko__panel { background: #fff; color: #222; margin-top: .75rem; padding: 1.5rem; border-radius: .75rem; box-shadow: 0 2px 12px rgba(0, 0, 0, .08); }
+.ko__panel > h1 { margin-top: 0; }
+.ko__filters .ko__search { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
+.ko__filters .ko__search:hover { filter: brightness(.9); }
+@media (max-width: 600px) { .ko__panel { padding: 1rem; } }
+
+.my-orders__actions {
+    flex-wrap: wrap;
+}
+
+.my-orders__reorder {
+    flex: 0 0 100%;
+}
+
+.my-orders__reorder .my-orders__btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+}
+
+#ko-live { display: contents; }
+
+.ko__ticket.is-new {
+    outline: 2px solid #f59e0b;
+    animation: ko-flash 1s ease-in-out 3;
+}
+
+@keyframes ko-flash {
+    50% { background-color: #fef3c7; }
+}

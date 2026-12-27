@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'kitchen')}">
+<head>
+    <title th:text="'Objednávka #' + ${order.shortId()}">Objednávka</title>
+</head>
+<body>
+<section class="ko" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/kitchen-orders.css}">
+    <a th:href="@{/kitchen/orders}">‹ Objednávky</a>
+    <div class="ko__panel">
+        <h1 th:text="'#' + ${order.shortId()}">#ABCD1234</h1>
+        <p class="ko__muted"
+           th:text="${order.customerName()} + ', ' + ${#temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm')} + ', ' + ${order.statusName()}"></p>
+
+        <form method="post" th:action="@{/kitchen/orders/{id}/status(id=${order.identifier()})}">
+            <ol class="ko__flow">
+                <li th:each="s : ${order.steps()}" th:classappend="'is-' + ${s.state()}">
+                    <button type="submit" name="status" th:value="${s.slug()}"
+                            th:disabled="${!s.clickable()}"
+                            th:classappend="${s.next()} ? 'is-next'"
+                            th:attr="aria-current=${s.state() == 'current'} ? 'step'">
+                        <span class="ko__dot" aria-hidden="true"></span>
+                        <span th:text="${s.name()}">Nová</span>
+                        <small th:if="${s.next()}">Klikni pre posun</small>
+                    </button>
+                </li>
+            </ol>
+        </form>
+
+        <p class="ko__note" th:if="${order.customerNote() != null}" th:text="${order.customerNote()}">Poznámka</p>
+
+        <ul class="ko__list">
+            <li class="ko__item" th:each="i : ${order.items()}">
+                <strong th:text="${i.quantity()} + '×'">2×</strong>
+                <span th:text="${i.pizzaTitle()}">Margherita</span>
+                <span class="ko__muted" th:text="${i.sizeName()} + ', ' + ${i.sizeDiameterCm()} + ' cm'"></span>
+            </li>
+        </ul>
+
+        <h2>História stavov</h2>
+        <ul>
+            <li th:each="h : ${order.history()}"
+                th:text="${#temporals.format(h.createdAt(), 'dd.MM. HH:mm')} + ' ' + ${h.statusName()}"></li>
+        </ul>
+
+        <th:block th:if="${order.cancellable()}">
+            <button type="button" class="ko__cancel" data-modal-open="cancel-order-modal" data-modal-name="status"
+                    th:attr="data-modal-action=@{/kitchen/orders/{id}/status(id=${order.identifier()})},data-modal-value='cancelled'">
+                Zrušiť objednávku
+            </button>
+        </th:block>
+    </div>
+    <div th:replace="~{fragments/delete-modal :: deleteModal('cancel-order-modal',
+            'Zrušiť objednávku #' + ${order.shortId()} + '?',
+            'Túto akciu nemôžete vrátiť späť.',
+            'Áno, zrušiť',
+            'Ponechať')}"></div>
+</section>
+</body>
+</html>

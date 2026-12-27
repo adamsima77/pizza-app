@@ -24,7 +24,7 @@
                    th:classappend="${active == 'kitchen-tags'} ? 'sidebar__link--active'">🏷️ Tagy</a></li>
             <li><a class="sidebar__link" th:href="@{/kitchen/ingredients}"
                    th:classappend="${active == 'kitchen-ingredients'} ? 'sidebar__link--active'">🥬 Ingrediencie</a></li>
-            <li><a class="sidebar__link" th:href="@{/kitchen}"
+            <li><a class="sidebar__link" th:href="@{/kitchen/orders}"
                    th:classappend="${active == 'kitchen'} ? 'sidebar__link--active'">👨‍🍳 Objednávky</a></li>
             <li th:if="${currentUser.hasRole('COOK')}">
                 <a class="sidebar__link" th:href="@{/profile}"

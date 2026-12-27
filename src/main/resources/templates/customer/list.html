@@ -74,6 +74,10 @@
                 <a class="my-orders__btn my-orders__btn--primary"
                    th:href="@{/objednavky/zakaznik/{id}(id=${o.identifier()})}">Detail</a>
 
+                <form class="my-orders__reorder" method="post" th:action="@{/objednavky/{id}/zopakovat(id=${o.identifier()})}">
+                    <button type="submit" class="my-orders__btn my-orders__btn--ghost">Zopakovať objednávku</button>
+                </form>
+
                 <button type="button" class="my-orders__btn my-orders__btn--danger"
                         th:if="${o.canCancel()}"
                         data-modal-open="cancel-order-modal"

@@ -38,6 +38,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final StatusRepository statusRepository;
     private final UserRepository userRepository;
+    private final OrderAssignmentService assignmentService;
 
 
     @Transactional(noRollbackFor = UnavailableItemsException.class)
@@ -119,6 +120,7 @@ public class OrderService {
         history.setChangedBy(user);
         order.addStatusHistory(history);
 
+        order.setCook(assignmentService.pickCook());
         orderRepository.save(order);
         cartRepository.delete(cart);
 

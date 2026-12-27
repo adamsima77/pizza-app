@@ -1,5 +1,6 @@
 package sk.pizzeria.app.Controllers;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.pizzeria.app.Dtos.DeliveryAddressDto;
+import sk.pizzeria.app.Dtos.ReorderResultDto;
 import sk.pizzeria.app.Dtos.Toast;
 import sk.pizzeria.app.Exceptions.EmptyCartException;
 import sk.pizzeria.app.Exceptions.UnavailableItemsException;
@@ -231,5 +233,40 @@ public class CartController {
         session.removeAttribute(CHECKOUT_KEY_SESSION_KEY);
         writeCartCookie(response, "", Duration.ZERO);
         return "redirect:/objednavka/" + identifier;
+    }
+
+    @PostMapping("/objednavky/{identifier}/zopakovat")
+    public String reorder(@PathVariable String identifier,
+                          @AuthenticationPrincipal AuthUser principal,
+                          @CookieValue(name = CART_COOKIE_NAME, required = false) String cartId,
+                          HttpServletResponse response,
+                          RedirectAttributes redirect) {
+        try {
+            ReorderResultDto result = cartService.reorder(identifier, cartId, principal.getId());
+
+            String skipped = String.join(", ", result.skippedTitles());
+
+            if (result.addedCount() == 0) {
+                redirect.addFlashAttribute("toast", Toast.error(skipped.isEmpty()
+                        ? "Nič sa nepridalo, v košíku už máš maximálny počet kusov."
+                        : "Nič sa nepridalo. Nedostupné: " + skipped + "."));
+                return "redirect:/objednavky/zakaznik";
+            }
+
+            writeCartCookie(response, result.cartIdentifier(), CART_COOKIE_MAX_AGE);
+
+            String message = "Do košíka pridané: " + result.addedCount() + " ks.";
+            if (!skipped.isEmpty()) {
+                message += " Nedostupné: " + skipped + ".";
+            }
+            redirect.addFlashAttribute("toast", Toast.success(message));
+            return "redirect:/kosik";
+
+        } catch (EntityNotFoundException e) {
+            redirect.addFlashAttribute("toast", Toast.error("Objednávka neexistuje."));
+        } catch (Exception e) {
+            redirect.addFlashAttribute("toast", Toast.error("Nastala neočakávaná chyba. Skús to prosím znova."));
+        }
+        return "redirect:/objednavky/zakaznik";
     }
 }

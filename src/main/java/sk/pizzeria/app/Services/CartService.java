@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sk.pizzeria.app.Dtos.CartDto;
 import sk.pizzeria.app.Dtos.CartItemDto;
 import sk.pizzeria.app.Dtos.DeliveryAddressDto;
+import sk.pizzeria.app.Dtos.ReorderResultDto;
 import sk.pizzeria.app.Entities.*;
 import sk.pizzeria.app.Repositories.*;
 
@@ -182,6 +183,44 @@ public class CartService {
                 .filter(v -> v.getPizza().getDeletedAt() == null)
                 .orElseThrow(() -> new EntityNotFoundException("Variant " + variantId + " neexistuje"));
 
+        Cart cart = findOrCreateCart(identifier, userId);
+        addToCart(cart, variant, qty);
+
+        return cart.getIdentifier();
+    }
+
+    @Transactional
+    public ReorderResultDto reorder(String orderIdentifier, String cartId, Long userId) {
+        Order order = orderRepository.findOrderWithItemsByIdentifier(orderIdentifier)
+                .filter(o -> o.getUser() != null && o.getUser().getId().equals(userId))
+                .orElseThrow(() -> new EntityNotFoundException("Objednávka neexistuje"));
+
+        List<OrderItem> available = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+
+        for (OrderItem item : order.getItems()) {
+            if (canBeReordered(item.getPizzaVariant())) {
+                available.add(item);
+            } else {
+                skipped.add(item.getPizzaTitle() + " (" + item.getSizeName() + ")");
+            }
+        }
+
+        if (available.isEmpty()) {
+            return new ReorderResultDto(cartId, 0, skipped);
+        }
+
+        Cart cart = findOrCreateCart(cartId, userId);
+
+        int added = 0;
+        for (OrderItem item : available) {
+            added += addToCart(cart, item.getPizzaVariant(), item.getQuantity());
+        }
+
+        return new ReorderResultDto(cart.getIdentifier(), added, skipped);
+    }
+
+    private Cart findOrCreateCart(String identifier, Long userId) {
         Cart cart = Optional.ofNullable(identifier)
                 .filter(id -> !id.isBlank())
                 .flatMap(cartRepository::findWithItemsByIdentifier)
@@ -194,16 +233,31 @@ public class CartService {
         if (userId != null && cart.getUser() == null) {
             cart.setUser(userRepository.getReferenceById(userId));
         }
+        return cart;
+    }
 
-        cart.getItems().stream()
-                .filter(i -> i.getPizzaVariant().getId().equals(variantId))
-                .findFirst()
-                .ifPresentOrElse(
-                        i -> i.setQuantity(Math.min(MAX_QTY, i.getQuantity() + qty)),
-                        () -> cart.addItem(new CartItem(cart, variant, qty))
-                );
+    private int addToCart(Cart cart, PizzaVariant variant, int quantity) {
+        Optional<CartItem> existing = cart.getItems().stream()
+                .filter(i -> i.getPizzaVariant().getId().equals(variant.getId()))
+                .findFirst();
 
-        return cart.getIdentifier();
+        int current = existing.map(CartItem::getQuantity).orElse(0);
+        int updated = Math.min(MAX_QTY, current + quantity);
+
+        existing.ifPresentOrElse(
+                i -> i.setQuantity(updated),
+                () -> cart.addItem(new CartItem(cart, variant, updated))
+        );
+
+        return updated - current;
+    }
+
+    private boolean canBeReordered(PizzaVariant v) {
+        return v != null
+                && v.getDeletedAt() == null
+                && v.getPrice() != null
+                && v.getPizza() != null
+                && v.getPizza().getDeletedAt() == null;
     }
 
     @Transactional

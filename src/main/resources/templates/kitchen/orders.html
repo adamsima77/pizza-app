@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'kitchen')}">
+<head>
+    <title>Kuchyňa · Objednávky</title>
+</head>
+<body>
+<section class="ko" th:fragment="content">
+    <link rel="stylesheet" th:href="@{/css/kitchen-orders.css}">
+    <div class="ko__panel">
+        <h1>Objednávky</h1>
+
+        <form class="ko__filters" method="get" th:action="@{/kitchen/orders}" role="search">
+            <input name="q" type="search" th:value="${filter.q}" placeholder="Identifikátor objednávky"
+                   aria-label="Identifikátor objednávky">
+            <input type="hidden" name="status" th:value="${filter.status}">
+            <select name="size" aria-label="Počet na stránku" onchange="this.form.submit()">
+                <option th:each="s : ${pageSizes}" th:value="${s}" th:text="${s} + ' na stránku'"
+                        th:selected="${s == result.size()}"></option>
+            </select>
+            <button type="submit" class="ko__search">Hľadať</button>
+        </form>
+
+        <nav class="ko__chips" aria-label="Filter podľa stavu">
+            <a th:href="@{/kitchen/orders(q=${filter.q},size=${result.size()})}"
+               th:classappend="${#strings.isEmpty(filter.status)} ? 'is-active'">Všetky</a>
+            <a th:each="s : ${statuses}"
+               th:href="@{/kitchen/orders(status=${s.slug()},q=${filter.q},size=${result.size()})}"
+               th:classappend="${filter.status == s.slug()} ? 'is-active'"
+               th:text="${s.name()}">Stav</a>
+        </nav>
+
+        <div id="ko-live" th:fragment="live" th:attr="data-url=@{/kitchen/orders/live}">
+            <p class="ko__muted" th:text="'Počet objednávok: ' + ${result.totalElements()}">Počet objednávok: 0</p>
+
+            <ul class="ko__list">
+                <li th:each="o : ${result.orders()}">
+                    <a class="ko__ticket" th:href="@{/kitchen/orders/{id}(id=${o.identifier()})}"
+                       th:attr="data-status=${o.statusSlug()}">
+                        <span class="ko__row">
+                            <strong th:text="'#' + ${o.shortId()}">#ABCD1234</strong>
+                            <span class="ko__badge" th:text="${o.statusName()}">Stav</span>
+                        </span>
+                        <span th:text="${o.summary()}">2× Margherita (32 cm)</span>
+                        <span class="ko__muted"
+                              th:text="${#temporals.format(o.createdAt(), 'dd.MM. HH:mm')} + ', ' + ${o.itemCount()} + ' ks'"></span>
+                    </a>
+                </li>
+            </ul>
+            <p th:if="${result.orders().isEmpty()}">Žiadne objednávky. Skús zmeniť filter.</p>
+
+            <nav class="ko__pager" th:if="${result.totalPages() > 1}" aria-label="Stránkovanie">
+                <a th:if="${result.page() > 1}"
+                   th:href="@{/kitchen/orders(status=${filter.status},q=${filter.q},size=${result.size()},page=${result.page() - 1})}">Predošlá</a>
+                <span th:text="${result.page()} + ' / ' + ${result.totalPages()}">1 / 2</span>
+                <a th:if="${result.page() < result.totalPages()}"
+                   th:href="@{/kitchen/orders(status=${filter.status},q=${filter.q},size=${result.size()},page=${result.page() + 1})}">Ďalšia</a>
+            </nav>
+        </div>
+    </div>
+
+    <script th:src="@{/javascript/kitchen-orders.js}" defer></script>
+</section>
+</body>
+</html>
