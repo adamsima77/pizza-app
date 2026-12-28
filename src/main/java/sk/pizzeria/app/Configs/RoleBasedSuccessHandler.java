@@ -24,9 +24,7 @@ public class RoleBasedSuccessHandler extends SavedRequestAwareAuthenticationSucc
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
 
-        if (roles.contains("ROLE_ADMIN")) {
-            return "/admin";
-        }
+
         if (roles.contains("ROLE_COOK")) {
             return "/kitchen/pizzas";
         }

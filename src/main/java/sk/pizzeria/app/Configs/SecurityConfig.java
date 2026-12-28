@@ -27,10 +27,9 @@ public class SecurityConfig {
                         .requestMatchers("/kosik", "/cart/**", "/dorucenie", "/potvrdenie",
                                 "/objednavka/**").permitAll()
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/kitchen/**").hasAnyRole("COOK", "ADMIN")
-                        .requestMatchers("/delivery/**").hasAnyRole("COURIER", "ADMIN")
-                        .requestMatchers("/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers("/kitchen/**").hasAnyRole("COOK")
+                        .requestMatchers("/delivery/**").hasAnyRole("COURIER")
+                        .requestMatchers("/customer/**").hasAnyRole("CUSTOMER")
                         .requestMatchers("/profile/**").authenticated()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
