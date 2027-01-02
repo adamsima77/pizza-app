@@ -11,7 +11,7 @@
     <div class="container">
         <div class="card card--narrow">
             <h1>404 – Stránka sa nenašla</h1>
-            <div class="alert alert--error" th:text="${message} ?: 'Požadovaná stránka alebo položka neexistuje.'">
+            <div class="alert alert--error" th:text="'Požadovaná stránka alebo položka neexistuje.'">
                 Chyba 404
             </div>
             <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>

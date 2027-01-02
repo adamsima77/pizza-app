@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chyba 413</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<main class="page">
+    <div class="container">
+        <div class="card card--narrow">
+            <h1>413 – Nastala chyba</h1>
+            <div class="alert alert--error" th:text="'Požiadavka je príliš veľká alebo prekročila povolený počet súborov/polí.'">
+                Požiadavka je príliš veľká alebo prekročila povolený počet súborov/polí.
+            </div>
+            <a class="btn btn--primary btn--block" th:href="@{/static}">Späť na hlavnú stránku</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

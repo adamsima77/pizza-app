@@ -11,6 +11,7 @@ import sk.pizzeria.app.Dtos.Toast;
 import sk.pizzeria.app.Dtos.TransitionResult;
 import sk.pizzeria.app.Security.AuthUser;
 import sk.pizzeria.app.Services.KitchenOrderService;
+import sk.pizzeria.app.Services.OrderClaimService;
 
 @Controller
 @RequestMapping("/kitchen/orders")
@@ -18,12 +19,14 @@ import sk.pizzeria.app.Services.KitchenOrderService;
 public class KitchenOrderController {
 
     private final KitchenOrderService kitchenOrderService;
+    private final OrderClaimService orderClaimService;
 
     @GetMapping
     public String list(@ModelAttribute("filter") KitchenOrderFilterDto filter,
                        @AuthenticationPrincipal AuthUser user,
                        Model model) {
         model.addAttribute("result", kitchenOrderService.getOrders(filter, user));
+        model.addAttribute("freeOrders", orderClaimService.freeForKitchen());
         model.addAttribute("statuses", kitchenOrderService.getStatusOptions());
         model.addAttribute("pageSizes", KitchenOrderService.PAGE_SIZES);
         return "kitchen/orders";
@@ -54,6 +57,7 @@ public class KitchenOrderController {
                        @AuthenticationPrincipal AuthUser user,
                        Model model) {
         model.addAttribute("result", kitchenOrderService.getOrders(filter, user));
+        model.addAttribute("freeOrders", orderClaimService.freeForKitchen());
         return "kitchen/orders :: live";
     }
 }

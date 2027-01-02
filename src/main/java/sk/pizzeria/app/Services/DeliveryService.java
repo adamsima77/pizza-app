@@ -7,10 +7,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.pizzeria.app.Dtos.*;
-import sk.pizzeria.app.Entities.Order;
-import sk.pizzeria.app.Entities.OrderItem;
-import sk.pizzeria.app.Entities.OrderStatusHistory;
-import sk.pizzeria.app.Entities.Status;
+import sk.pizzeria.app.Entities.*;
 import sk.pizzeria.app.Repositories.OrderRepository;
 import sk.pizzeria.app.Repositories.OrderStatusHistoryRepository;
 import sk.pizzeria.app.Repositories.StatusRepository;
@@ -62,7 +59,10 @@ public class DeliveryService {
 
         List<StatusHistoryEntryDto> history = historyRepository.findTimeline(o.getId()).stream()
                 .map(h -> new StatusHistoryEntryDto(
-                        h.getStatus().getName(), h.getStatus().getSlug(), h.getCreatedAt()))
+                        h.getStatus().getName(),
+                        h.getStatus().getSlug(),
+                        h.getCreatedAt(),
+                        formatChangedBy(h.getChangedBy())))
                 .toList();
 
         String street = o.getDeliveryStreet() + " " + o.getDeliveryHouseNumber();
@@ -95,6 +95,17 @@ public class DeliveryService {
                 history,
                 availableActions(actor, o.getStatus().getSlug())
         );
+    }
+
+    private String formatChangedBy(User changedBy) {
+        if (changedBy == null) {
+            return "Neprihlásený";
+        }
+        String fullName = java.util.stream.Stream.of(changedBy.getName(), changedBy.getSurname())
+                .filter(s -> s != null && !s.isBlank())
+                .map(String::trim)
+                .collect(java.util.stream.Collectors.joining(" "));
+        return fullName.isEmpty() ? changedBy.getEmail() : fullName;
     }
 
     @Transactional

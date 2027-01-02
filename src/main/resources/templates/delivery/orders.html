@@ -7,6 +7,23 @@
 <body>
 
 <section class="delivery" th:fragment="content">
+    <div class="claim" th:if="${not #lists.isEmpty(freeOrders)}">
+        <h2 class="claim__title">Voľné objednávky
+            <span class="claim__count" th:text="${freeOrders.size()}">0</span></h2>
+        <ul class="claim__list">
+            <li class="claim__card" th:each="f : ${freeOrders}">
+                <div class="claim__head">
+                    <strong th:text="'#' + ${f.shortId()}">#ABCD1234</strong>
+                    <span class="claim__time" th:text="${#temporals.format(f.createdAt(), 'dd.MM. HH:mm')}">01.01. 12:00</span>
+                </div>
+                <p class="claim__summary" th:text="${f.summary()}">2× Margherita</p>
+                <form class="claim__form" method="post" th:action="@{/delivery/{id}/claim(id=${f.identifier()})}">
+                    <button type="submit" class="claim__btn">Prevziať</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
     <h1 class="delivery__title">Moje objednávky</h1>
 
     <form class="delivery__search" method="get" th:action="@{/delivery}" role="search">
@@ -33,19 +50,17 @@
 
     <ul class="delivery__list" th:if="${!orders.isEmpty()}">
         <li th:each="o : ${orders}">
-            <a class="order-card"  th:href="@{/delivery/{id}(id=${o.identifier()})}"
+            <a class="order-card" th:href="@{/delivery/{id}(id=${o.identifier()})}"
                th:attr="aria-label='Detail objednávky ' + ${o.shortId()}">
                 <div class="order-card__top">
                     <span class="order-card__id" th:text="'#' + ${o.shortId()}">#ABCD1234</span>
                     <span class="badge" th:text="${o.statusName()}"
                           th:attr="data-status=${o.statusSlug()}">Stav</span>
                 </div>
-
                 <p class="order-card__name" th:text="${o.customerName()}">Meno Priezvisko</p>
                 <p class="order-card__address">
                     <span th:text="${o.address()}">Ulica 1, 949 01 Nitra</span>
                 </p>
-
                 <div class="order-card__bottom">
                     <span class="order-card__meta">
                         <span th:text="${o.itemCount()} + ' ks'">2 ks</span>
@@ -55,7 +70,6 @@
                     <span class="order-card__price"
                           th:text="${#numbers.formatDecimal(o.totalPrice(), 1, 2)} + ' €'">12,90 €</span>
                 </div>
-
                 <span class="order-card__more">
                     Detail <span class="order-card__chevron" aria-hidden="true">›</span>
                 </span>
@@ -63,9 +77,7 @@
         </li>
     </ul>
 
-    <p class="delivery__empty" th:if="${orders.isEmpty()}">
-        Nenašli sa žiadne objednávky.
-    </p>
+    <p class="delivery__empty" th:if="${orders.isEmpty()}">Nenašli sa žiadne objednávky.</p>
 </section>
 </body>
 </html>

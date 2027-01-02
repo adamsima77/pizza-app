@@ -10,8 +10,8 @@
             <span class="navbar__badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
         </a>
 
-        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
-        <label for="nav-toggle" class="nav-burger" aria-label="Otvoriť menu"><span></span></label>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Otvoriť menu">
+        <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span></label>
 
         <nav class="navbar__menu" aria-label="Hlavné menu">
             <a class="nav__link" th:href="@{/pizzas}">Menu</a>

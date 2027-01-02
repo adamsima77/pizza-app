@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/app :: layout(~{::title}, ~{::content}, 'none')}">
+
 <head>
     <title>Prístup zamietnutý · Pizzeria</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
 
 <section class="error-page" th:fragment="content">
-    <link rel="stylesheet" th:href="@{/css/error-page.css}">
-
     <p class="error-page__code">403</p>
     <h1 class="error-page__title">Sem nemáte prístup</h1>
     <p class="error-page__text">Táto stránka alebo objednávka vám nie je pridelená.</p>

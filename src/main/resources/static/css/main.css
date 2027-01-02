@@ -2824,3 +2824,58 @@ textarea.kform__input--code { font-family: ui-monospace, "SFMono-Regular", Menlo
 @keyframes ko-flash {
     50% { background-color: #fef3c7; }
 }
+
+/* Voľné objednávky (kuchár aj kuriér) */
+.claim {
+    margin: 0 0 var(--space-8);
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--color-gold) 18%, var(--color-surface));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-top: 50px;
+}
+.claim__title { display: flex; align-items: center; gap: var(--space-2); }
+.claim__count {
+    min-width: 1.75rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-lg);
+    background: var(--color-brand-dark);
+    color: var(--color-gold);
+    font: var(--font-weight-bold) var(--font-size-sm)/1.75rem var(--font-sans);
+    text-align: center;
+}
+.claim__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.claim__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border-top: 4px solid var(--color-gold);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+.claim__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.claim__time { color: var(--color-muted); font-size: var(--font-size-sm); }
+.claim__summary { margin: 0; overflow-wrap: anywhere; }
+.claim__form { margin: auto 0 0; }
+.claim__btn {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-brand);
+    color: var(--color-surface);
+    font: var(--font-weight-bold) var(--font-size-md) var(--font-sans);
+    cursor: pointer;
+    transition: background var(--transition);
+}
+.claim__btn:hover { background: var(--color-brand-hover); }
+.claim__btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

@@ -7,13 +7,13 @@
 <body>
 
 <section class="profile" th:fragment="content">
-    <link rel="stylesheet" th:href="@{/css/profile.css}">
+    
 
     <h1 class="profile__title">Môj profil</h1>
 
     <p class="profile__flash" role="status" th:if="${flashSuccess != null}" th:text="${flashSuccess}"></p>
 
-    <!-- Osobné údaje -->
+
     <form class="profile__card" method="post" th:action="@{/profile}" th:object="${profile}"
           data-live-validate novalidate>
         <h2 class="profile__card-title">Osobné údaje</h2>

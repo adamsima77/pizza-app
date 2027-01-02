@@ -30,8 +30,5 @@ public record CustomerOrderDetailDto(
             BigDecimal lineTotal
     ) {}
 
-    public record CustomerOrderHistoryDto(
-            String statusName,
-            LocalDateTime createdAt
-    ) {}
+    public record CustomerOrderHistoryDto(String statusName, LocalDateTime createdAt, String changedBy) {}
 }

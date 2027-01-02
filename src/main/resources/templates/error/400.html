@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chyba 400 – Nesprávna požiadavka</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<main class="page">
+    <div class="container">
+        <div class="card card--narrow">
+            <h1>400 – Nesprávna požiadavka</h1>
+            <div class="alert alert--error" th:text="'Odoslaná požiadavka je neplatná alebo obsahuje chybu. Skús to prosím znova.'">
+                Odoslaná požiadavka je neplatná alebo obsahuje chybu. Skús to prosím znova.
+            </div>
+            <a class="btn btn--primary btn--block" th:href="@{/}">Späť na hlavnú stránku</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -138,4 +138,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         where o.identifier = :identifier
         """)
     Optional<Order> findOrderWithItemsByIdentifier(@Param("identifier") String identifier);
+
+    @EntityGraph(attributePaths = {"items", "status"})
+    List<Order> findByCookIsNullAndStatusSlugOrderByIdAsc(String statusSlug);
+
+    @EntityGraph(attributePaths = {"items", "status"})
+    List<Order> findByCourierIsNullAndStatusSlugOrderByIdAsc(String statusSlug);
 }

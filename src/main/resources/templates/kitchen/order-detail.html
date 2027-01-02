@@ -6,20 +6,20 @@
 </head>
 <body>
 <section class="ko" th:fragment="content">
-    <link rel="stylesheet" th:href="@{/css/kitchen-orders.css}">
     <a th:href="@{/kitchen/orders}">‹ Objednávky</a>
     <div class="ko__panel">
         <h1 th:text="'#' + ${order.shortId()}">#ABCD1234</h1>
         <p class="ko__muted"
-           th:text="${order.customerName()} + ', ' + ${#temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm')} + ', ' + ${order.statusName()}"></p>
+           th:text="${order.customerName()} + ', ' + ${order.createdAt() != null ? #temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm') : ''} + ', ' + ${order.statusName()}"></p>
 
         <form method="post" th:action="@{/kitchen/orders/{id}/status(id=${order.identifier()})}">
             <ol class="ko__flow">
-                <li th:each="s : ${order.steps()}" th:classappend="'is-' + ${s.state()}">
+                <li th:each="s : ${order.steps()}"
+                    th:classappend="${s.state() != null ? 'is-' + s.state() : ''}">
                     <button type="submit" name="status" th:value="${s.slug()}"
                             th:disabled="${!s.clickable()}"
                             th:classappend="${s.next()} ? 'is-next'"
-                            th:attr="aria-current=${s.state() == 'current'} ? 'step'">
+                            th:aria-current="${s.state() == 'current' ? 'step' : null}">
                         <span class="ko__dot" aria-hidden="true"></span>
                         <span th:text="${s.name()}">Nová</span>
                         <small th:if="${s.next()}">Klikni pre posun</small>
@@ -41,7 +41,7 @@
         <h2>História stavov</h2>
         <ul>
             <li th:each="h : ${order.history()}"
-                th:text="${#temporals.format(h.createdAt(), 'dd.MM. HH:mm')} + ' ' + ${h.statusName()}"></li>
+                th:text="${h.createdAt() != null ? #temporals.format(h.createdAt(), 'dd.MM. HH:mm') : ''} + ' ' + ${h.statusName()} + ${!#strings.isEmpty(h.changedBy()) ? ' (' + h.changedBy() + ')' : ''}"></li>
         </ul>
 
         <th:block th:if="${order.cancellable()}">

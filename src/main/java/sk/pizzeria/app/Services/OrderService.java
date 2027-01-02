@@ -16,7 +16,6 @@ import sk.pizzeria.app.Repositories.CartRepository;
 import sk.pizzeria.app.Repositories.OrderRepository;
 import sk.pizzeria.app.Repositories.StatusRepository;
 import sk.pizzeria.app.Repositories.UserRepository;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -38,7 +37,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final StatusRepository statusRepository;
     private final UserRepository userRepository;
-    private final OrderAssignmentService assignmentService;
+
 
 
     @Transactional(noRollbackFor = UnavailableItemsException.class)
@@ -119,8 +118,6 @@ public class OrderService {
         history.setStatus(status);
         history.setChangedBy(user);
         order.addStatusHistory(history);
-
-        order.setCook(assignmentService.pickCook());
         orderRepository.save(order);
         cartRepository.delete(cart);
 
@@ -133,9 +130,14 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderDto getByIdentifier(String identifier) {
+    public OrderDto getByIdentifier(String identifier, Long userId) {
         Order o = orderRepository.findWithItemsByIdentifier(identifier)
                 .orElseThrow(() -> new EntityNotFoundException("Objednávka neexistuje"));
+
+        if (userId == null || o.getUser() == null || !o.getUser().getId().equals(userId)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Nemáte oprávnenie zobraziť túto objednávku.");
+        }
 
         List<OrderItemDto> items = o.getItems().stream()
                 .map(i -> new OrderItemDto(
@@ -329,8 +331,9 @@ public class OrderService {
                 .sorted(java.util.Comparator.comparing(OrderStatusHistory::getCreatedAt))
                 .map(h -> new CustomerOrderDetailDto.CustomerOrderHistoryDto(
                         h.getStatus().getName(),
-                        h.getCreatedAt()
-                ))
+                        h.getCreatedAt(),
+                        h.getChangedBy() == null ? "Neprihlásený"
+                                : h.getChangedBy().getName() + " " + h.getChangedBy().getSurname()))
                 .toList();
 
         String fullName = (o.getCustomerName() + " " + o.getCustomerSurname()).trim();

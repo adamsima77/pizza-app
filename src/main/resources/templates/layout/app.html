@@ -15,7 +15,7 @@
 
 <div class="app-shell" th:classappend="${currentUser == null} ? 'app-shell--guest'">
     <th:block th:if="${currentUser != null}">
-        <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" aria-hidden="true" tabindex="-1">
+        <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" aria-label="Prepnúť bočné menu">
         <label for="sidebar-toggle" class="btn btn--ghost sidebar-open">☰ Menu</label>
 
         <div th:replace="~{fragments/layout/sidebar :: sidebar(${active})}"></div>

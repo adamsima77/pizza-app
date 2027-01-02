@@ -14,6 +14,6 @@ public record KitchenOrderDetailDto(String identifier, String shortId, LocalDate
     public record Step(String slug, String name, String state, boolean clickable, boolean next) {
     }
 
-    public record HistoryEntry(String statusName, LocalDateTime createdAt) {
+    public record HistoryEntry(String statusName, LocalDateTime createdAt, String changedBy) {
     }
 }

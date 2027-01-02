@@ -17,7 +17,9 @@ import sk.pizzeria.app.Security.AuthUser;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -98,7 +100,10 @@ public class KitchenOrderService {
 
         List<KitchenOrderDetailDto.HistoryEntry> history = o.getStatusHistory().stream()
                 .sorted(Comparator.comparing(OrderStatusHistory::getCreatedAt))
-                .map(h -> new KitchenOrderDetailDto.HistoryEntry(h.getStatus().getName(), h.getCreatedAt()))
+                .map(h -> new KitchenOrderDetailDto.HistoryEntry(
+                        h.getStatus().getName(),
+                        h.getCreatedAt(),
+                        formatChangedBy(h.getChangedBy())))
                 .toList();
 
         return new KitchenOrderDetailDto(
@@ -140,6 +145,17 @@ public class KitchenOrderService {
         order.addStatusHistory(history);
 
         return result;
+    }
+
+    private String formatChangedBy(User changedBy) {
+        if (changedBy == null) {
+            return null;
+        }
+        String fullName = Stream.of(changedBy.getName(), changedBy.getSurname())
+                .filter(s -> s != null && !s.isBlank())
+                .map(String::trim)
+                .collect(Collectors.joining(" "));
+        return fullName.isEmpty() ? changedBy.getEmail() : fullName;
     }
 
     private void checkAccess(Order order, AuthUser user) {

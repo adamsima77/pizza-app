@@ -6,10 +6,8 @@
 </head>
 <body>
 <section class="ko" th:fragment="content">
-    <link rel="stylesheet" th:href="@{/css/kitchen-orders.css}">
     <div class="ko__panel">
         <h1>Objednávky</h1>
-
         <form class="ko__filters" method="get" th:action="@{/kitchen/orders}" role="search">
             <input name="q" type="search" th:value="${filter.q}" placeholder="Identifikátor objednávky"
                    aria-label="Identifikátor objednávky">
@@ -31,6 +29,25 @@
         </nav>
 
         <div id="ko-live" th:fragment="live" th:attr="data-url=@{/kitchen/orders/live}">
+            <div class="claim" th:if="${not #lists.isEmpty(freeOrders)}">
+                <h2 class="claim__title">Voľné objednávky
+                    <span class="claim__count" th:text="${freeOrders.size()}">0</span></h2>
+                <ul class="claim__list">
+                    <li class="claim__card" th:each="f : ${freeOrders}">
+                        <div class="claim__head">
+                            <strong th:text="'#' + ${f.shortId()}">#ABCD1234</strong>
+                            <span class="claim__time" th:text="${#temporals.format(f.createdAt(), 'dd.MM. HH:mm')}">01.01. 12:00</span>
+                        </div>
+                        <p class="claim__summary" th:text="${f.summary()}">2× Margherita</p>
+                        <form class="claim__form" method="post" th:action="@{/kitchen/orders/{id}/claim(id=${f.identifier()})}">
+                            <button type="submit" class="claim__btn">Prevziať</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+
+            <h2 th:if="${not #lists.isEmpty(freeOrders)}">Moje objednávky</h2>
+
             <p class="ko__muted" th:text="'Počet objednávok: ' + ${result.totalElements()}">Počet objednávok: 0</p>
 
             <ul class="ko__list">

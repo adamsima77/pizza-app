@@ -11,7 +11,7 @@
 
     <div class="cart-item__info">
         <a class="cart-item__title"
-           th:href="@{/pizza/{slug}(slug=${item.pizzaSlug})}"
+           th:href="@{/pizzas/{slug}(slug=${item.pizzaSlug})}"
            th:text="${item.pizzaTitle}">Margherita</a>
         <p class="muted" th:text="${item.sizeName} + ' (' + ${item.diameterCm} + ' cm)'">Veľká (32 cm)</p>
         <p class="muted"
